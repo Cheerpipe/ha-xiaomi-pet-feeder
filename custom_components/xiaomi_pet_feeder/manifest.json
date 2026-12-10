@@ -1,6 +1,7 @@
 {
   "domain": "xiaomi_pet_feeder",
   "name": "Xiaomi Smart Pet Feeder",
+  "categories": ["pets"],
   "codeowners": ["@Cheerpipe"],
   "config_flow": true,
   "documentation": "https://github.com/Cheerpipe/ha-xiaomi-pet-feeder",

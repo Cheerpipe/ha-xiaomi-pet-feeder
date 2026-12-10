@@ -11,14 +11,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.components.diagnostics import (
-    get_diagnostics_for_config_entry,
-)
-from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
+from pytest_homeassistant.typing import ClientSessionGenerator
 
 from custom_components.xiaomi_pet_feeder.api import XiaomiAuthError
 from custom_components.xiaomi_pet_feeder.const import DOMAIN
+from custom_components.xiaomi_pet_feeder.number import PortionsNumber
+from custom_components.xiaomi_pet_feeder.sensor import FeederPushSensor, LastPushSensor
 
 from .conftest import DID, FakeCloud
 
@@ -294,6 +294,36 @@ async def test_diagnostics_are_redacted(
     for secret in ("c3NlY3VyaXR5", "token", "user@example.com", DID):
         assert secret not in text or (secret == "token" and "service_token" not in text)
     assert diag["feeders"][0]["eaten_today"] == 12
+
+
+@pytest.mark.parametrize(
+    ("platform", "key", "cls"),
+    [
+        ("number", "portions", PortionsNumber),
+        ("sensor", "update_mode", FeederPushSensor),
+        ("sensor", "last_push", LastPushSensor),
+    ],
+)
+async def test_entities_are_renamed_in_place(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    cloud: FakeCloud,
+    platform: str,
+    key: str,
+    cls: type,
+) -> None:
+    """Changing an entity id does not remove and add the entity again."""
+    await setup(hass, entry)
+    old = eid(hass, platform, key)
+    new = f"{platform}.renamed"
+
+    with patch.object(cls, "async_added_to_hass") as added:
+        er.async_get(hass).async_update_entity(old, new_entity_id=new)
+        await hass.async_block_till_done()
+
+    assert not added.called
+    assert hass.states.get(old) is None
+    assert hass.states.get(new) is not None
 
 
 async def test_unload(hass: HomeAssistant, entry: MockConfigEntry, cloud: FakeCloud) -> None:

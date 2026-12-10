@@ -12,7 +12,7 @@ from homeassistant.components.number import (
     RestoreNumber,
 )
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .api import Action, FeederStatus, Prop
@@ -135,6 +135,11 @@ class PortionsNumber(RestoreNumber):
         await super().async_added_to_hass()
         if (last := await self.async_get_last_number_data()) and last.native_value:
             self._attr_native_value = last.native_value
+
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """Let Home Assistant rename the entity in place: nothing here uses its own id."""
+        super().async_entity_id_changed(old_entity_id)
 
     async def async_set_native_value(self, value: float) -> None:
         """Store the amount locally."""

@@ -6,7 +6,7 @@ import asyncio
 import json
 
 import pytest
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.xiaomi_pet_feeder.api import (
     XiaomiAuthenticator,

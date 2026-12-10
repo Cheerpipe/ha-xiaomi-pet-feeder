@@ -10,7 +10,7 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.xiaomi_pet_feeder.const import (
     CONF_CLIENT_ID,
@@ -95,12 +95,6 @@ class FakeCloud:
         if path == "/miotspec/action":
             return 200, {"code": 0, "result": {"code": 0}}
         return 200, copy.deepcopy(self.responses[self.ROUTES[path]])
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Enable the custom integration in every test."""
-    return
 
 
 @pytest.fixture

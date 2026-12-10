@@ -15,7 +15,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfMass
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .api import DesiccantState, FeederStatus, Prop
@@ -240,6 +240,11 @@ class FeederPushSensor(SensorEntity):
         if self.feeder.push is not None:
             self.async_on_remove(self.feeder.push.async_add_listener(self.async_write_ha_state))
 
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """Let Home Assistant rename the entity in place: nothing here uses its own id."""
+        super().async_entity_id_changed(old_entity_id)
+
 
 class UpdateModeSensor(FeederPushSensor):
     """Push when the official integration's events are available, polling otherwise."""
@@ -286,6 +291,11 @@ class LastPushSensor(FeederPushSensor, RestoreSensor):
             last.native_value, datetime
         ):
             self._restored = last.native_value
+
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """Let Home Assistant rename the entity in place: nothing here uses its own id."""
+        super().async_entity_id_changed(old_entity_id)
 
     @property
     def native_value(self) -> datetime | None:

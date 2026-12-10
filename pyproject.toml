@@ -22,5 +22,8 @@ split-on-trailing-comma = false
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+# Home Assistant has to alias httpx before respx imports it.
+addopts = "-p no:respx"
+pythonpath = ["."]
 testpaths = ["tests"]
 asyncio_default_fixture_loop_scope = "function"
