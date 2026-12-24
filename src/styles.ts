@@ -107,8 +107,20 @@ export const cardStyles = css`
       min-height: 0;
       padding: 12px;
     }
-    .bare {
+    /* Height to spare, as in a popup, goes around the content, not into it. */
+    .bare,
+    .dial .content {
       justify-content: center;
+    }
+    .tile.fixed-height,
+    .overview.fixed-height {
+      justify-content: center;
+    }
+    :is(.tile, .overview).fixed-height ha-tile-container {
+      flex: 0 1 var(--natural-height);
+    }
+    .day .content {
+      justify-content: flex-start;
     }
     .plain .content {
       padding-inline: 0;
@@ -217,7 +229,9 @@ export const cardStyles = css`
       --ha-ripple-color: var(--tile-color);
     }
     .metric:focus-visible,
-    .row:focus-visible {
+    .row:focus-visible,
+    .goal:focus-visible,
+    .entry:focus-visible {
       box-shadow: 0 0 0 2px var(--tile-color);
     }
     .metric span {
@@ -236,6 +250,114 @@ export const cardStyles = css`
       color: var(--secondary-text-color);
     }
 
+    /* Daily plan */
+    ha-card.day {
+      --feeder-list-height: 240px;
+    }
+    .goal {
+      padding: 0;
+      border: none;
+      background: none;
+      border-radius: var(--ha-border-radius-md);
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+    .track {
+      display: block;
+      height: 8px;
+      margin: 0 4px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: color-mix(
+        in srgb,
+        var(--feeder-goal-color, var(--tile-color)) 20%,
+        transparent
+      );
+    }
+    .fill {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--feeder-goal-color, var(--tile-color));
+      transition: width 300ms ease-in-out;
+    }
+    .entries {
+      flex: none;
+      max-height: var(--feeder-list-height);
+      display: grid;
+      grid-template-columns: auto auto 1fr auto;
+      grid-auto-rows: 28px;
+      column-gap: 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      pointer-events: auto;
+    }
+    /* The header keeps its height and the list takes what is left. */
+    .day.fixed-height .content {
+      flex: 1000 1 auto;
+    }
+    .day.fixed-height .entries {
+      flex: 1 1 0;
+      min-height: 56px;
+      max-height: calc(var(--entries) * 28px);
+    }
+    p.empty {
+      flex: 1;
+      margin: 0;
+      padding: 0 4px;
+      color: var(--secondary-text-color);
+    }
+    .entry {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      align-items: center;
+      padding: 0 4px;
+      border: none;
+      background: none;
+      border-radius: var(--ha-border-radius-md);
+      font: inherit;
+      font-size: var(--ha-font-size-m);
+      line-height: 20px;
+      color: inherit;
+      text-align: start;
+      cursor: pointer;
+      outline: none;
+      --mdc-icon-size: 18px;
+    }
+    .entry .time {
+      font-variant-numeric: tabular-nums;
+      color: var(--secondary-text-color);
+    }
+    .entry .label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .entry .value {
+      text-align: end;
+      white-space: nowrap;
+    }
+    .entry ha-svg-icon {
+      color: var(--secondary-text-color);
+    }
+    .entry.dispensed ha-svg-icon,
+    .entry.manual ha-svg-icon {
+      color: var(--tile-color);
+    }
+    .entry.failed ha-svg-icon {
+      color: var(--feeder-error-color, var(--error-color));
+    }
+    .entry.skipped {
+      color: var(--secondary-text-color);
+    }
+    .entry.skipped .value {
+      text-decoration: line-through;
+    }
+
     /* Dial */
     .title {
       margin: 0;
@@ -251,6 +373,8 @@ export const cardStyles = css`
     .gauge-area {
       flex: 1 1 230px;
       min-height: 130px;
+      /* No taller than the largest dial that fits: see .gauge */
+      max-height: calc(min(100cqw, 320px) / 1.08);
       container-type: size;
       display: flex;
       align-items: flex-start;
@@ -475,6 +599,13 @@ export const cardStyles = css`
         line-height: 20px;
         white-space: nowrap;
       }
+      .entries {
+        grid-template-columns: auto auto 1fr;
+        column-gap: 8px;
+      }
+      .entry .label {
+        display: none;
+      }
       .axis span:nth-child(even) {
         display: none;
       }
@@ -510,6 +641,7 @@ export const cardStyles = css`
         animation: none;
       }
       .bar,
+      .fill,
       ha-card {
         transition: none;
       }

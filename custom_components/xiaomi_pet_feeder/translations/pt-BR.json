@@ -1,0 +1,235 @@
+{
+  "entity": {
+    "sensor": {
+      "eaten_today": {
+        "name": "Comida consumida hoje"
+      },
+      "bowl_food": {
+        "name": "Comida restante na tigela"
+      },
+      "dispensed_today": {
+        "name": "Comida dispensada hoje"
+      },
+      "food_goal": {
+        "name": "Meta de comida de hoje"
+      },
+      "goal_progress": {
+        "name": "Progresso da meta de comida"
+      },
+      "feedings_left": {
+        "name": "Refeições restantes hoje"
+      },
+      "schedule_progress": {
+        "name": "Progresso da programação de alimentação"
+      },
+      "dispense_progress": {
+        "name": "Progresso da dispensa"
+      },
+      "feeding_log": {
+        "name": "Registro de alimentação de hoje",
+        "unit_of_measurement": "registros"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "dispensing": "Dispensando",
+          "food_stuck": "Comida presa",
+          "food_low": "Comida insuficiente",
+          "bowl_error": "Erro na tigela de comida",
+          "low_intake": "Baixo consumo de comida",
+          "refill_due": "Hora de reabastecer",
+          "schedule_running": "Programação em andamento",
+          "schedule_completed": "Programação concluída",
+          "no_schedule": "Sem programação"
+        }
+      },
+      "desiccant": {
+        "name": "Cartucho dessecante",
+        "state": {
+          "sufficient": "Suficiente",
+          "insufficient": "Insuficiente",
+          "exhausted": "Esgotado",
+          "unknown": "Status desconhecido"
+        }
+      },
+      "update_mode": {
+        "name": "Modo de atualização",
+        "state": {
+          "push": "Push (tempo real)",
+          "polling": "Consulta periódica"
+        },
+        "state_attributes": {
+          "push_enabled": {
+            "name": "Atualizações em tempo real ativadas"
+          },
+          "official_entities": {
+            "name": "Entidades de evento do Xiaomi Home"
+          }
+        }
+      },
+      "last_push": {
+        "name": "Última atualização em tempo real"
+      }
+    },
+    "binary_sensor": {
+      "food_stuck": {
+        "name": "Comida presa"
+      },
+      "food_low": {
+        "name": "Comida insuficiente"
+      },
+      "bowl_error": {
+        "name": "Erro na tigela de comida"
+      },
+      "low_intake": {
+        "name": "Baixo consumo de comida"
+      },
+      "refill_due": {
+        "name": "Hora de reabastecer"
+      },
+      "weight_sensor_error": {
+        "name": "Erro no sensor de peso"
+      },
+      "bowl_full": {
+        "name": "Tigela de comida cheia"
+      },
+      "dispensing": {
+        "name": "Dispensando"
+      },
+      "battery_low": {
+        "name": "Pilhas de reserva"
+      }
+    },
+    "switch": {
+      "auto_feed": {
+        "name": "Alimentação automática"
+      },
+      "low_intake_notification": {
+        "name": "Notificação de baixo consumo de comida"
+      },
+      "refill_reminder": {
+        "name": "Lembrete de reabastecimento"
+      },
+      "dispense_compensation": {
+        "name": "Correção de erros de dispensa"
+      },
+      "prevent_spillage": {
+        "name": "Prevenção de derramamento da tigela"
+      },
+      "auto_screen_off": {
+        "name": "Desligamento automático da tela"
+      },
+      "child_lock": {
+        "name": "Trava para crianças"
+      }
+    },
+    "number": {
+      "portions": {
+        "name": "Porções a dispensar",
+        "unit_of_measurement": "porções"
+      },
+      "low_intake_threshold": {
+        "name": "Limiar de baixo consumo de comida"
+      },
+      "empty_bowl_duration": {
+        "name": "Duração da tigela vazia"
+      }
+    },
+    "select": {
+      "screen_display": {
+        "name": "Dados exibidos na tela",
+        "state": {
+          "bowl_food": "Comida restante na tigela (g)",
+          "eaten_today": "Comida consumida hoje (g)",
+          "schedule_progress": "Progresso da programação (%)"
+        }
+      }
+    },
+    "button": {
+      "dispense": {
+        "name": "Dispensar"
+      },
+      "calibrate": {
+        "name": "Calibração do peso"
+      },
+      "dismiss_low_intake": {
+        "name": "Descartar alerta de baixo consumo"
+      },
+      "dismiss_refill": {
+        "name": "Descartar lembrete de reabastecimento"
+      },
+      "reset_desiccant": {
+        "name": "Redefinir dessecante"
+      }
+    },
+    "event": {
+      "dispense": {
+        "name": "Dispensa",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "dispensed": "Dispensada",
+              "failed": "Falhou"
+            }
+          }
+        }
+      },
+      "meal": {
+        "name": "Refeição",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ate": "O pet comeu"
+            }
+          }
+        }
+      }
+    },
+    "calendar": {
+      "feeding": {
+        "name": "Alimentação"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_expired": {
+      "message": "A sessão da Xiaomi expirou. Entre novamente pela página da integração."
+    },
+    "update_failed": {
+      "message": "Não foi possível atualizar pela nuvem da Xiaomi: {error}"
+    },
+    "device_offline": {
+      "message": "O alimentador está offline."
+    },
+    "command_failed": {
+      "message": "O alimentador não aceitou o comando: {error}"
+    },
+    "invalid_portions": {
+      "message": "As porções devem estar entre {min} e {max}."
+    },
+    "busy": {
+      "message": "O alimentador já está dispensando."
+    },
+    "food_stuck": {
+      "message": "A comida está presa. Libere-a antes de dispensar novamente."
+    },
+    "unknown_device": {
+      "message": "{device_id} não é um alimentador desta integração."
+    },
+    "entry_not_found": {
+      "message": "Não há nenhuma refeição às {time} na programação."
+    },
+    "schedule_too_many": {
+      "message": "A programação pode ter no máximo {max} refeições."
+    },
+    "schedule_invalid_time": {
+      "message": "{time} não é um horário válido."
+    },
+    "schedule_invalid_portions": {
+      "message": "A refeição das {time} deve ter entre {min} e {max} porções."
+    },
+    "schedule_too_close": {
+      "message": "As refeições devem ter pelo menos 5 minutos de intervalo ({first} e {second})."
+    }
+  }
+}

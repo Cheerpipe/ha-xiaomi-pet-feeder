@@ -3,6 +3,10 @@
     "sensor": {
       "eaten_today": { "default": "mdi:food-drumstick" },
       "bowl_food": { "default": "mdi:bowl-mix" },
+      "dispensed_today": { "default": "mdi:tray-arrow-down" },
+      "food_goal": { "default": "mdi:bullseye-arrow" },
+      "goal_progress": { "default": "mdi:chart-donut" },
+      "feedings_left": { "default": "mdi:clock-outline" },
       "schedule_progress": { "default": "mdi:progress-clock" },
       "dispense_progress": { "default": "mdi:progress-download" },
       "feeding_log": { "default": "mdi:format-list-bulleted" },

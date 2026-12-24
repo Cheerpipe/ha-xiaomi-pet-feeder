@@ -108,6 +108,24 @@ describe("editor", () => {
     expect(edit(slider, { portions_control: "select" })).toEqual(config);
   });
 
+  it("sets another goal, and keeps it in the entities", () => {
+    const config: FeederCardConfig = { type, device: DEVICE, layout: "dial" };
+    const custom = edit(config, { goal_entity: "input_number.goal" });
+    expect(custom).toEqual({ ...config, goal_entity: "input_number.goal" });
+    expect(edit(custom, { source: "entities" })).toEqual({
+      type,
+      layout: "dial",
+      entities: { ...FEEDER_ENTITIES, goal: "input_number.goal" },
+    });
+  });
+
+  it("writes what the dial measures only when it is not the goal", () => {
+    const config: FeederCardConfig = { type, device: DEVICE, layout: "dial" };
+    const schedule = edit(config, { dial_value: "progress" });
+    expect(schedule).toEqual({ ...config, dial_value: "progress" });
+    expect(edit(schedule, { dial_value: "goal" })).toEqual(config);
+  });
+
   it("removes what is cleared", () => {
     expect(
       edit(

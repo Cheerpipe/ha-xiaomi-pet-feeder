@@ -1,0 +1,235 @@
+{
+  "entity": {
+    "sensor": {
+      "eaten_today": {
+        "name": "Heute gefressenes Futter"
+      },
+      "bowl_food": {
+        "name": "Futter im Napf"
+      },
+      "dispensed_today": {
+        "name": "Heute ausgegebenes Futter"
+      },
+      "food_goal": {
+        "name": "Futterziel heute"
+      },
+      "goal_progress": {
+        "name": "Fortschritt des Futterziels"
+      },
+      "feedings_left": {
+        "name": "Heute verbleibende Fütterungen"
+      },
+      "schedule_progress": {
+        "name": "Fortschritt des Fütterungsplans"
+      },
+      "dispense_progress": {
+        "name": "Fortschritt der Ausgabe"
+      },
+      "feeding_log": {
+        "name": "Heutiges Futterprotokoll",
+        "unit_of_measurement": "Einträge"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "dispensing": "Gibt Futter aus",
+          "food_stuck": "Futterstau",
+          "food_low": "Zu wenig Futter",
+          "bowl_error": "Fehler am Futternapf",
+          "low_intake": "Geringer Futterverbrauch",
+          "refill_due": "Zeit zum Nachfüllen",
+          "schedule_running": "Zeitplan läuft",
+          "schedule_completed": "Zeitplan abgeschlossen",
+          "no_schedule": "Kein Zeitplan"
+        }
+      },
+      "desiccant": {
+        "name": "Trockenmittelpatrone",
+        "state": {
+          "sufficient": "Ausreichend",
+          "insufficient": "Unzureichend",
+          "exhausted": "Aufgebraucht",
+          "unknown": "Status unbekannt"
+        }
+      },
+      "update_mode": {
+        "name": "Aktualisierungsmodus",
+        "state": {
+          "push": "Push (Echtzeit)",
+          "polling": "Regelmäßige Abfrage"
+        },
+        "state_attributes": {
+          "push_enabled": {
+            "name": "Echtzeit-Updates aktiviert"
+          },
+          "official_entities": {
+            "name": "Ereignis-Entitäten von Xiaomi Home"
+          }
+        }
+      },
+      "last_push": {
+        "name": "Letztes Echtzeit-Update"
+      }
+    },
+    "binary_sensor": {
+      "food_stuck": {
+        "name": "Futterstau"
+      },
+      "food_low": {
+        "name": "Zu wenig Futter"
+      },
+      "bowl_error": {
+        "name": "Fehler am Futternapf"
+      },
+      "low_intake": {
+        "name": "Geringer Futterverbrauch"
+      },
+      "refill_due": {
+        "name": "Zeit zum Nachfüllen"
+      },
+      "weight_sensor_error": {
+        "name": "Fehler des Gewichtssensors"
+      },
+      "bowl_full": {
+        "name": "Futternapf voll"
+      },
+      "dispensing": {
+        "name": "Futterausgabe"
+      },
+      "battery_low": {
+        "name": "Notstrombatterien"
+      }
+    },
+    "switch": {
+      "auto_feed": {
+        "name": "Automatische Fütterung"
+      },
+      "low_intake_notification": {
+        "name": "Benachrichtigung bei geringem Futterverbrauch"
+      },
+      "refill_reminder": {
+        "name": "Erinnerung zum Nachfüllen"
+      },
+      "dispense_compensation": {
+        "name": "Korrektur von Ausgabefehlern"
+      },
+      "prevent_spillage": {
+        "name": "Überlaufschutz des Futternapfs"
+      },
+      "auto_screen_off": {
+        "name": "Automatische Bildschirmabschaltung"
+      },
+      "child_lock": {
+        "name": "Kindersicherung"
+      }
+    },
+    "number": {
+      "portions": {
+        "name": "Auszugebende Portionen",
+        "unit_of_measurement": "Portionen"
+      },
+      "low_intake_threshold": {
+        "name": "Schwelle für geringen Futterverbrauch"
+      },
+      "empty_bowl_duration": {
+        "name": "Dauer des leeren Futternapfs"
+      }
+    },
+    "select": {
+      "screen_display": {
+        "name": "Anzeige auf dem Bildschirm",
+        "state": {
+          "bowl_food": "Futter im Napf (g)",
+          "eaten_today": "Heute gefressenes Futter (g)",
+          "schedule_progress": "Fortschritt des Zeitplans (%)"
+        }
+      }
+    },
+    "button": {
+      "dispense": {
+        "name": "Füttern"
+      },
+      "calibrate": {
+        "name": "Gewichtskalibrierung"
+      },
+      "dismiss_low_intake": {
+        "name": "Warnung zu geringem Verbrauch verwerfen"
+      },
+      "dismiss_refill": {
+        "name": "Nachfüllerinnerung verwerfen"
+      },
+      "reset_desiccant": {
+        "name": "Trockenmittel zurücksetzen"
+      }
+    },
+    "event": {
+      "dispense": {
+        "name": "Ausgabe",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "dispensed": "Ausgegeben",
+              "failed": "Fehlgeschlagen"
+            }
+          }
+        }
+      },
+      "meal": {
+        "name": "Mahlzeit",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ate": "Haustier hat gefressen"
+            }
+          }
+        }
+      }
+    },
+    "calendar": {
+      "feeding": {
+        "name": "Fütterung"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_expired": {
+      "message": "Die Xiaomi-Sitzung ist abgelaufen. Melde dich auf der Seite der Integration erneut an."
+    },
+    "update_failed": {
+      "message": "Aktualisierung aus der Xiaomi-Cloud fehlgeschlagen: {error}"
+    },
+    "device_offline": {
+      "message": "Der Futterautomat ist offline."
+    },
+    "command_failed": {
+      "message": "Der Futterautomat hat den Befehl nicht angenommen: {error}"
+    },
+    "invalid_portions": {
+      "message": "Die Portionen müssen zwischen {min} und {max} liegen."
+    },
+    "busy": {
+      "message": "Der Futterautomat gibt bereits Futter aus."
+    },
+    "food_stuck": {
+      "message": "Futterstau. Beseitige ihn, bevor du erneut Futter ausgibst."
+    },
+    "unknown_device": {
+      "message": "{device_id} ist kein Futterautomat dieser Integration."
+    },
+    "entry_not_found": {
+      "message": "Im Zeitplan gibt es keine Fütterung um {time}."
+    },
+    "schedule_too_many": {
+      "message": "Der Zeitplan kann höchstens {max} Fütterungen haben."
+    },
+    "schedule_invalid_time": {
+      "message": "{time} ist keine gültige Uhrzeit."
+    },
+    "schedule_invalid_portions": {
+      "message": "Die Fütterung um {time} muss zwischen {min} und {max} Portionen haben."
+    },
+    "schedule_too_close": {
+      "message": "Zwischen den Fütterungen müssen mindestens 5 Minuten liegen ({first} und {second})."
+    }
+  }
+}

@@ -3,10 +3,24 @@
  * editor's common options, states, names) comes from `hass` instead.
  */
 import type { HomeAssistant } from "../ha/types";
+import { de } from "./de";
 import { en, type TranslationKey } from "./en";
 import { es } from "./es";
+import { fr } from "./fr";
+import { it } from "./it";
+import { pt } from "./pt";
+import { ptBR } from "./pt-BR";
 
-const LANGUAGES: Record<string, Record<TranslationKey, string>> = { en, es };
+/** By Home Assistant's language codes; "es-419" falls back to "es". */
+export const LANGUAGES: Record<string, Record<TranslationKey, string>> = {
+  de,
+  en,
+  es,
+  fr,
+  it,
+  pt,
+  "pt-BR": ptBR,
+};
 
 export type { TranslationKey };
 

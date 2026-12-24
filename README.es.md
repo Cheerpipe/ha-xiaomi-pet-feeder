@@ -19,7 +19,11 @@ Resulta que la app Mi Home no lee esos datos de las propiedades MIoT estándar, 
 **Sensores**
 - **Comida consumida hoy**, en gramos. La calcula la nube de Xiaomi y es el mismo número de la app.
 - **Comida que queda en el cuenco**: el peso del cuenco en vivo.
-- **Progreso del programa de alimentación**, en %.
+- **Progreso del programa de alimentación**, en %: cuánto lleva el comedero del programa de hoy.
+- **Meta de comida de hoy**: la comida programada para hoy, sin las comidas que omitiste (unos 10 g por porción).
+- **Avance de la meta de comida**: cuánto de esa meta comió tu mascota. Puede pasar del 100 %.
+- **Comida dispensada hoy**, en gramos, incluida la que dispensas a mano.
+- **Comidas restantes hoy**, con el estado de cada comida de hoy en los atributos.
 - **Estado**: un único valor con la misma prioridad que la animación de la app (dispensando, atasco, comida insuficiente, error del cuenco…).
 - **Estado del cartucho desecante**: suficiente, insuficiente o agotado, más nivel y días restantes.
 - **Registro de alimentación de hoy**: cada comida y dispensación del día, en los atributos.
@@ -96,10 +100,10 @@ La contraseña se usa una sola vez y **no se guarda**. Home Assistant solo conse
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-dark.png">
-  <img src="docs/images/card-light.png" alt="Los cuatro diseños de la card">
+  <img src="docs/images/card-light.png" alt="Los cinco diseños de la card">
 </picture>
 
-La integración incluye una card con cuatro diseños que muestra la comida en el cuenco, la comida consumida hoy y las alertas, y permite alimentar a tu mascota. Se carga sola: edita un dashboard, elige **Añadir tarjeta** y busca **Comedero de mascotas**.
+La integración incluye una card con cinco diseños que muestra la comida en el cuenco, la comida consumida hoy frente a la meta, las comidas del día y las alertas, y permite alimentar a tu mascota. Se carga sola: edita un dashboard, elige **Añadir tarjeta** y busca **Comedero de mascotas**.
 
 Acepta un comedero o un conjunto de entidades, y todo se cambia en el editor visual, incluidos los elementos que se muestran. También se puede personalizar con [UIX](https://github.com/Lint-Free-Technology/uix). Más detalles en la [documentación de la card](docs/card.es.md).
 

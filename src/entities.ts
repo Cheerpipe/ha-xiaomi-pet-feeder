@@ -13,9 +13,11 @@ const INTEGRATION_ENTITIES: Record<Role, string> = {
   status: "sensor.status",
   bowl: "sensor.bowl_food",
   eaten: "sensor.eaten_today",
+  goal: "sensor.food_goal",
   progress: "sensor.schedule_progress",
   next: "calendar.feeding",
   log: "sensor.feeding_log",
+  plan: "sensor.feedings_left",
   portions: "number.portions",
   feed: "button.dispense",
 };
@@ -68,8 +70,12 @@ export const feederOf = (
 export const resolveEntities = (
   hass: Registries,
   config: FeederCardConfig,
-): FeederEntities =>
-  config.device ? deviceEntities(hass, config.device) : (config.entities ?? {});
+): FeederEntities => {
+  if (!config.device) return config.entities ?? {};
+  const entities = deviceEntities(hass, config.device);
+  if (config.goal_entity) entities.goal = config.goal_entity;
+  return entities;
+};
 
 /** All the entities, to know when the card has to draw again. */
 export const entityIds = (entities: FeederEntities): string[] => [

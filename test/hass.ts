@@ -23,6 +23,7 @@ const FEEDER: [string, string, string, object?][] = [
   ["sensor.gato_estado", "status", "schedule_running"],
   ["sensor.gato_cuenco", "bowl_food", "18", { unit_of_measurement: "g" }],
   ["sensor.gato_comido", "eaten_today", "31", { unit_of_measurement: "g" }],
+  ["sensor.gato_meta", "food_goal", "40", { unit_of_measurement: "g" }],
   [
     "sensor.gato_programa",
     "schedule_progress",
@@ -30,6 +31,7 @@ const FEEDER: [string, string, string, object?][] = [
     { unit_of_measurement: "%" },
   ],
   ["sensor.gato_registro", "feeding_log", "2", { records: [] }],
+  ["sensor.gato_restantes", "feedings_left", "2", { feedings: [] }],
   ["calendar.gato", "feeding", "off", { start_time: "2026-12-24 10:00:00" }],
   [
     "number.gato_porciones",
@@ -44,9 +46,11 @@ export const FEEDER_ENTITIES = {
   status: "sensor.gato_estado",
   bowl: "sensor.gato_cuenco",
   eaten: "sensor.gato_comido",
+  goal: "sensor.gato_meta",
   progress: "sensor.gato_programa",
   next: "calendar.gato",
   log: "sensor.gato_registro",
+  plan: "sensor.gato_restantes",
   portions: "number.gato_porciones",
   feed: "button.gato_dispensar",
 };

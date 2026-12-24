@@ -75,6 +75,9 @@ describe("card", () => {
         show_progress: false,
         show_next: false,
         show_graph: false,
+        show_goal: false,
+        show_plan: false,
+        show_meals: false,
         show_portions: false,
         show_feed: false,
       });
@@ -88,6 +91,72 @@ describe("card", () => {
     expect(find(card, "ha-card.alert.error")).toBeTruthy();
     expect(find(card, "ha-tile-badge")).toBeTruthy();
     expect(text(card, "[slot=secondary]")).toMatch(/^food_stuck · 18 g/);
+  });
+
+  it("measures the food goal in the dial", async () => {
+    const arc = (card: XiaomiPetFeederCard) =>
+      (find(card, "ha-control-circular-slider") as any).value;
+    const config = { device: DEVICE, layout: "dial" } as const;
+    const card = await mount(config);
+    expect(arc(card)).toBe(77.5);
+    expect(text(card, ".primary")).toBe("Eaten of 40 g");
+    expect(text(card, ".foot")).toBe("78% of the goal");
+
+    // Over the goal the arc is full, and the text says how much.
+    const over = await mount(
+      config,
+      makeHass({ "sensor.gato_comido": ["50"] }),
+    );
+    expect(arc(over)).toBe(100);
+    expect(text(over, ".foot")).toBe("125% of the goal");
+
+    // The schedule, by choice or because there is no goal.
+    expect(arc(await mount({ ...config, dial_value: "progress" }))).toBe(50);
+    const none = await mount(config, makeHass({ "sensor.gato_meta": ["0"] }));
+    expect(arc(none)).toBe(50);
+    expect(text(none, ".primary")).toBe("Eaten today");
+  });
+
+  it("takes another goal for the feeder", async () => {
+    const hass = makeHass({ "input_number.meta": ["62"] });
+    const card = await mount(
+      { device: DEVICE, layout: "dial", goal_entity: "input_number.meta" },
+      hass,
+    );
+    expect(text(card, ".foot")).toBe("50% of the goal");
+  });
+
+  it("shows the goal in the tile only when asked to", async () => {
+    const line = async (config: Partial<FeederCardConfig>) =>
+      text(await mount({ device: DEVICE, ...config }), "[slot=secondary]");
+    expect(await line({})).toBe("18 g in the bowl · 31 g eaten today");
+    expect(await line({ show_goal: true })).toContain("31 of 40 g eaten today");
+  });
+
+  it("lists the day", async () => {
+    const config = { device: DEVICE, layout: "day" } as const;
+    const empty = await mount(config);
+    expect(text(empty, ".empty")).toBe("No records today");
+    expect(find(empty, ".fill")!.style.width).toBe("77.5%");
+    const card = await mount(
+      config,
+      makeHass({
+        "sensor.gato_restantes": [
+          "1",
+          {
+            feedings: [
+              {
+                time: "2026-12-24T20:00:00+00:00",
+                portions: 2,
+                state: "pending",
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(text(card, ".entry.pending .label")).toBe("Scheduled");
+    expect(text(card, ".entry.pending .value")).toBe("2 portions");
   });
 
   it("says once that the feeder is unavailable", async () => {

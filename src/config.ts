@@ -5,7 +5,7 @@ export const DOMAIN = "xiaomi_pet_feeder";
 export const CARD_TYPE = "xiaomi-pet-feeder-card";
 export const EDITOR_TYPE = `${CARD_TYPE}-editor`;
 
-export const LAYOUTS = ["tile", "overview", "dial", "graph"] as const;
+export const LAYOUTS = ["tile", "overview", "dial", "graph", "day"] as const;
 export type Layout = (typeof LAYOUTS)[number];
 
 /** What an entity is for in the card. */
@@ -13,9 +13,11 @@ export const ROLES = [
   "status",
   "bowl",
   "eaten",
+  "goal",
   "progress",
   "next",
   "log",
+  "plan",
   "portions",
   "feed",
 ] as const;
@@ -32,9 +34,12 @@ export const ELEMENTS = [
   "state",
   "bowl",
   "eaten",
+  "goal",
   "progress",
   "next",
   "graph",
+  "plan",
+  "meals",
   "portions",
   "feed",
 ] as const;
@@ -42,6 +47,10 @@ export type Element = (typeof ELEMENTS)[number];
 
 export const PORTION_CONTROLS = ["buttons", "select", "slider"] as const;
 export type PortionsControl = (typeof PORTION_CONTROLS)[number];
+
+/** What the arc of the dial measures. */
+export const DIAL_VALUES = ["goal", "progress"] as const;
+export type DialValue = (typeof DIAL_VALUES)[number];
 
 export const APPEARANCES = ["card", "plain"] as const;
 export type Appearance = (typeof APPEARANCES)[number];
@@ -54,6 +63,9 @@ export interface FeederCardConfig extends LovelaceCardConfig, ShowOptions {
   device?: string;
   /** Or the entities one by one, from any integration. */
   entities?: FeederEntities;
+  /** With a device: a goal other than the food scheduled for today. */
+  goal_entity?: string;
+  dial_value?: DialValue;
   name?: EntityName;
   icon?: string;
   color?: string;
@@ -76,6 +88,7 @@ const LAYOUT_ELEMENTS: Record<Layout, Partial<Record<Element, boolean>>> = {
     state: true,
     bowl: true,
     eaten: true,
+    goal: false,
     progress: false,
     next: false,
     portions: true,
@@ -87,6 +100,7 @@ const LAYOUT_ELEMENTS: Record<Layout, Partial<Record<Element, boolean>>> = {
     state: true,
     bowl: true,
     eaten: true,
+    goal: true,
     progress: true,
     next: true,
     portions: true,
@@ -97,6 +111,7 @@ const LAYOUT_ELEMENTS: Record<Layout, Partial<Record<Element, boolean>>> = {
     state: true,
     bowl: true,
     eaten: true,
+    goal: true,
     progress: true,
     next: true,
     portions: true,
@@ -108,9 +123,24 @@ const LAYOUT_ELEMENTS: Record<Layout, Partial<Record<Element, boolean>>> = {
     state: true,
     bowl: true,
     eaten: true,
+    goal: false,
     progress: false,
     next: true,
     graph: true,
+    portions: true,
+    feed: true,
+  },
+  day: {
+    icon: true,
+    name: true,
+    state: true,
+    bowl: true,
+    eaten: true,
+    goal: true,
+    progress: true,
+    next: true,
+    plan: true,
+    meals: true,
     portions: true,
     feed: true,
   },
@@ -149,6 +179,9 @@ export const assertConfig = (config: FeederCardConfig): void => {
   }
   if (!isOneOf(config.appearance, APPEARANCES)) {
     throw new Error(`"appearance" must be one of: ${APPEARANCES.join(", ")}`);
+  }
+  if (!isOneOf(config.dial_value, DIAL_VALUES)) {
+    throw new Error(`"dial_value" must be one of: ${DIAL_VALUES.join(", ")}`);
   }
   if (config.device !== undefined && typeof config.device !== "string") {
     throw new Error('"device" must be the ID of a device');

@@ -40,6 +40,18 @@ const DRAWINGS: Record<Layout, string> = {
       .join("") +
     rect(8, 46, 37, 8, 0.12, 3) +
     rect(49, 46, 37, 8, 0.32, 3),
+  day:
+    rect(8, 8, 26, 5, 0.32) +
+    rect(8, 17, 78, 4, 0.12) +
+    rect(8, 17, 52, 4, 0.32) +
+    [27, 36, 45]
+      .map(
+        (y, i) =>
+          rect(8, y, 6, 6, i ? 0.32 : 0.12) +
+          rect(18, y + 1.5, 34, 3, 0.12) +
+          rect(72, y + 1.5, 14, 3, 0.12),
+      )
+      .join(""),
 };
 
 const draw = (layout: Layout, dark: boolean): string => {

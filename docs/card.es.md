@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/card-dark.png">
-  <img src="images/card-light.png" alt="Los cuatro diseños: tile, resumen, circular y gráfico">
+  <img src="images/card-light.png" alt="Los cinco diseños: tile, resumen, circular, gráfico y plan del día">
 </picture>
 
 La integración trae su propia card para el dashboard. Está hecha con los mismos elementos que las cards de Home Assistant (tile, termostato y sensor), así que sigue tu tema y funciona en cualquier vista, o dentro de un popup como [More-Info Popup Card](https://github.com/Cheerpipe/ha-more-info-popup-card).
@@ -15,11 +15,34 @@ No hay que instalar nada ni agregar un recurso: la integración sirve la card y 
 
 ## Agregarla
 
-Edita un dashboard, elige **Añadir tarjeta** y busca **Comedero de mascotas**. También puedes partir eligiendo cualquier entidad del comedero: los cuatro diseños aparecen entre las sugerencias.
+Edita un dashboard, elige **Añadir tarjeta** y busca **Comedero de mascotas**. También puedes partir eligiendo cualquier entidad del comedero: los cinco diseños aparecen entre las sugerencias.
 
 <img src="images/card-editor.png" alt="El editor visual de la card" width="600">
 
-Todas las opciones de más abajo están en el editor visual.
+Todas las opciones de más abajo están en el editor visual. La card está en español, inglés, portugués (Portugal y Brasil), alemán, francés e italiano, y usa el idioma de tu perfil de Home Assistant.
+
+## Diseños
+
+- **Tile** (`tile`): lo esencial en dos filas, como una tile nativa.
+- **Resumen** (`overview`): la comida en el cuenco, la consumida y el programa, uno al lado del otro.
+- **Circular** (`dial`): la comida consumida hoy frente a la meta.
+- **Gráfico** (`graph`): lo que comió tu mascota en cada hora.
+- **Plan del día** (`day`): la pantalla principal de la app de Xiaomi. Tiene el avance de la meta y una lista con las comidas de hoy (programadas, dispensadas, omitidas o fallidas, con el motivo) y con lo que comió tu mascota.
+
+### La meta de comida
+
+La meta es la comida programada para hoy: las porciones de las comidas de hoy, a unos 10 g cada una. Las comidas que omites hoy no cuentan. Es el sensor **Meta de comida de hoy** de la integración.
+
+El arco del diseño circular y la barra del plan del día muestran cuánto de esa meta comió tu mascota. Si come más de lo programado, por ejemplo porque la alimentaste a mano, el arco queda completo y el texto pasa del 100 %. Si no hay meta, como cuando la alimentación automática está apagada, el arco muestra el progreso del programa.
+
+Para usar una meta propia, elige en `goal_entity` cualquier sensor o número en gramos. Para que el arco muestre siempre el programa, usa `dial_value: progress`.
+
+```yaml
+type: custom:xiaomi-pet-feeder-card
+layout: dial
+device: 0123456789abcdef0123456789abcdef
+goal_entity: input_number.meta_de_luna
+```
 
 ## De dónde salen los datos
 
@@ -51,9 +74,11 @@ entities:
 | `status` | `sensor`, `binary_sensor` | Estado del comedero. Las alertas del sensor de estado de esta integración se destacan |
 | `bowl` | `sensor`, `number`, `input_number` | Comida en el cuenco |
 | `eaten` | `sensor`, `number`, `input_number` | Comida consumida hoy |
+| `goal` | `sensor`, `number`, `input_number` | Meta de comida de hoy, en gramos |
 | `progress` | `sensor`, `number`, `input_number` | Progreso del programa, de 0 a 100 |
 | `next` | `calendar`, `sensor` (fecha y hora) | Próxima comida |
-| `log` | `sensor` | El registro de alimentación de esta integración, para el gráfico. Sin él, el gráfico usa el historial de `eaten` |
+| `log` | `sensor` | El registro de alimentación de esta integración, para el gráfico y el plan del día. Sin él, el gráfico usa el historial de `eaten` |
+| `plan` | `sensor` | **Comidas restantes hoy** de esta integración, para el plan del día |
 | `portions` | `number`, `input_number` | Porciones a dispensar |
 | `feed` | `button`, `input_button`, `script`, `scene` | Lo que ejecuta el botón para alimentar |
 | `problems` | `binary_sensor` (lista) | Alertas que se muestran mientras están activas |
@@ -64,9 +89,11 @@ El botón solo ejecuta `feed`. La cantidad queda en `portions`, y es ese botón 
 
 | Opción | Valores | Por defecto |
 |---|---|---|
-| `layout` | `tile`, `overview`, `dial`, `graph` | `tile` |
+| `layout` | `tile`, `overview`, `dial`, `graph`, `day` | `tile` |
 | `device` | ID de un comedero | |
 | `entities` | Ver más arriba | |
+| `goal_entity` | Con `device`, otra meta de comida en gramos | La comida programada para hoy |
+| `dial_value` | `goal`, `progress`: lo que mide el arco del diseño circular | `goal` |
 | `name` | Un texto, o las partes que acepta la card tile | El nombre del dispositivo |
 | `icon` | Cualquier icono. Las alertas y la dispensación muestran el suyo | El cuenco |
 | `color` | Un color del tema (`teal`) o un color CSS | `primary` |
@@ -75,7 +102,7 @@ El botón solo ejecuta `feed`. La cantidad queda en `portions`, y es ese botón 
 | `action_name` | Texto del botón para alimentar | Alimentar |
 | `show_…` | `true` o `false`, ver más abajo | |
 | `tap_action`, `hold_action`, `double_tap_action` | [Acciones](https://www.home-assistant.io/dashboards/actions/) | More-info al tocar |
-| `icon_tap_action`, `icon_hold_action`, `icon_double_tap_action` | Acciones del icono, en la tile y el resumen | More-info al tocar |
+| `icon_tap_action`, `icon_hold_action`, `icon_double_tap_action` | Acciones del icono, en la tile, el resumen y el plan del día | More-info al tocar |
 
 Si están `device` y `entities` a la vez, la card usa `device`.
 
@@ -83,18 +110,21 @@ Si están `device` y `entities` a la vez, la card usa `device`.
 
 En el editor, márcalos o desmárcalos en **Contenido → Elementos visibles**. En YAML, cada uno es una opción:
 
-| Opción | tile | overview | dial | graph |
-|---|:-:|:-:|:-:|:-:|
-| `show_icon` | sí | sí | – | sí |
-| `show_name` | sí | sí | sí | sí |
-| `show_state` | sí | sí | sí | sí |
-| `show_bowl` | sí | sí | sí | sí |
-| `show_eaten` | sí | sí | sí | sí |
-| `show_progress` | no | sí | sí | no |
-| `show_next` | no | sí | sí | sí |
-| `show_graph` | – | – | – | sí |
-| `show_portions` | sí | sí | sí | sí |
-| `show_feed` | sí | sí | sí | sí |
+| Opción | tile | overview | dial | graph | day |
+|---|:-:|:-:|:-:|:-:|:-:|
+| `show_icon` | sí | sí | – | sí | sí |
+| `show_name` | sí | sí | sí | sí | sí |
+| `show_state` | sí | sí | sí | sí | sí |
+| `show_bowl` | sí | sí | sí | sí | sí |
+| `show_eaten` | sí | sí | sí | sí | sí |
+| `show_goal` | no | sí | sí | no | sí |
+| `show_progress` | no | sí | sí | no | sí |
+| `show_next` | no | sí | sí | sí | sí |
+| `show_graph` | – | – | – | sí | – |
+| `show_plan` | – | – | – | – | sí |
+| `show_meals` | – | – | – | – | sí |
+| `show_portions` | sí | sí | sí | sí | sí |
+| `show_feed` | sí | sí | sí | sí | sí |
 
 Una alerta, una dispensación en curso o un comedero no disponible reemplazan a la próxima comida mientras duran. En la tile van antes que el resto.
 
@@ -129,6 +159,8 @@ El editor visual conserva las opciones de `uix` tal como están.
 | `--feeder-button-color` | Botón para alimentar |
 | `--feeder-dial-color` | Arco del diseño circular |
 | `--feeder-bar-color` | Barras del gráfico |
+| `--feeder-goal-color` | Barra de la meta en el plan del día |
+| `--feeder-list-height` | Alto máximo de la lista del plan del día, cuando la card no tiene un alto fijo |
 | `--feeder-warning-color`, `--feeder-error-color` | Alertas |
 | `--feature-height`, `--feature-border-radius` | Control de porciones y botón para alimentar |
 
@@ -136,10 +168,11 @@ El editor visual conserva las opciones de `uix` tal como están.
 
 | Selector | Qué es |
 |---|---|
-| `ha-card.tile`, `.overview`, `.dial`, `.graph` | El diseño |
+| `ha-card.tile`, `.overview`, `.dial`, `.graph`, `.day` | El diseño |
 | `ha-card.alert`, `.alert.error`, `.dispensing`, `.unavailable`, `.plain` | El estado y la apariencia |
-| `ha-tile-icon`, `ha-tile-info`, `ha-tile-badge`, `.icon` | Encabezado de la tile y del resumen |
-| `.metrics`, `.metric.bowl`, `.metric.eaten`, `.metric.progress`, con `.value` y `.label` | Resumen |
+| `ha-tile-icon`, `ha-tile-info`, `ha-tile-badge`, `.icon` | Encabezado de la tile, del resumen y del plan del día |
+| `.metrics`, `.metric.bowl`, `.metric.eaten`, `.metric.progress`, con `.value` y `.label` | Resumen y plan del día |
+| `.goal`, `.track`, `.fill`, `.entries`, `.entry` (`.pending`, `.dispensed`, `.manual`, `.failed`, `.skipped`, `.meal`), con `.time`, `.label` y `.value` | Plan del día |
 | `.title`, `.gauge`, `.info`, `.foot`, `.state-line`, `.stepper`, `.amount` | Circular |
 | `.header`, `.reading`, `.chart`, `.bar`, `.axis`, `.row`, `.row.alert` | Gráfico |
 | `.controls`, `.portions`, `.feed` | Porciones y botón para alimentar |

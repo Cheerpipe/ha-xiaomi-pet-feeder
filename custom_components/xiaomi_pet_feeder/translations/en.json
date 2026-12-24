@@ -107,6 +107,10 @@
     "sensor": {
       "eaten_today": { "name": "Food eaten today" },
       "bowl_food": { "name": "Food left in the bowl" },
+      "dispensed_today": { "name": "Food dispensed today" },
+      "food_goal": { "name": "Food goal today" },
+      "goal_progress": { "name": "Food goal progress" },
+      "feedings_left": { "name": "Feedings left today" },
       "schedule_progress": { "name": "Feeding schedule progress" },
       "dispense_progress": { "name": "Dispensing progress" },
       "feeding_log": {

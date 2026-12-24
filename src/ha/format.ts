@@ -105,3 +105,11 @@ export const startOfDay = (now: Date, timeZone: string): Date =>
     { ...wallClock(now, timeZone), hour: 0, minute: 0, second: 0 },
     timeZone,
   );
+
+const SPACED_PERCENT = ["cs", "de", "fi", "fr", "sk", "sv"];
+
+/** Like the frontend's own percentages, which don't follow `Intl`. */
+export const formatPercent = (hass: HomeAssistant, value: number): string =>
+  `${Math.round(value)}${
+    SPACED_PERCENT.includes(hass.locale.language.split("-")[0]) ? " " : ""
+  }%`;

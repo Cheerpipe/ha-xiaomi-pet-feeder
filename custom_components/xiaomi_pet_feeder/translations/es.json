@@ -107,6 +107,10 @@
     "sensor": {
       "eaten_today": { "name": "Comida consumida hoy" },
       "bowl_food": { "name": "Comida que queda en el cuenco" },
+      "dispensed_today": { "name": "Comida dispensada hoy" },
+      "food_goal": { "name": "Meta de comida de hoy" },
+      "goal_progress": { "name": "Avance de la meta de comida" },
+      "feedings_left": { "name": "Comidas restantes hoy" },
       "schedule_progress": { "name": "Progreso del programa de alimentación" },
       "dispense_progress": { "name": "Progreso de dispensación" },
       "feeding_log": {

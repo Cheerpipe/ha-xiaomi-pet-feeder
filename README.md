@@ -19,7 +19,11 @@ It turns out the Mi Home app doesn't read those values from the standard MIoT pr
 **Sensors**
 - **Food eaten today**, in grams. Computed by Xiaomi's cloud, the same number you see in the app.
 - **Food left in the bowl**: live bowl weight in grams.
-- **Feeding schedule progress**, as a percentage.
+- **Feeding schedule progress**, as a percentage: how far the feeder is in today's schedule.
+- **Food goal today**: the food scheduled for today, without the feedings you skipped (about 10 g per portion).
+- **Food goal progress**: how much of that goal your pet has eaten. It can go over 100 %.
+- **Food dispensed today**, in grams, including what you dispense by hand.
+- **Feedings left today**, with the state of each of today's feedings in its attributes.
 - **Status**: one value with the same priority as the app's animation (dispensing, food jam, insufficient food, bowl error, …).
 - **Desiccant cartridge**: sufficient, insufficient or run out, plus level and days left.
 - **Today's feeding log**: every meal and dispense of the day, in the attributes.
@@ -96,10 +100,10 @@ Your password is used once and **never stored**. Home Assistant only keeps the s
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-dark.png">
-  <img src="docs/images/card-light.png" alt="The four layouts of the card">
+  <img src="docs/images/card-light.png" alt="The five layouts of the card">
 </picture>
 
-The integration includes a card with four layouts that shows the food in the bowl, the food eaten today and the alerts, and feeds your pet. It's loaded automatically: edit a dashboard, choose **Add card** and search for **Pet feeder**.
+The integration includes a card with five layouts that shows the food in the bowl, the food eaten today against the goal, today's feedings and the alerts, and feeds your pet. It's loaded automatically: edit a dashboard, choose **Add card** and search for **Pet feeder**.
 
 It takes a feeder or a set of entities, and everything can be changed in the visual editor, including which elements are shown. It can also be styled with [UIX](https://github.com/Lint-Free-Technology/uix). See the [card's documentation](docs/card.md).
 

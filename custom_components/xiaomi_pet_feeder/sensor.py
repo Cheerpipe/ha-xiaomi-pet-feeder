@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -17,8 +17,19 @@ from homeassistant.components.sensor import (
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfMass
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
 
-from .api import DesiccantState, FeederStatus, Prop
+from .api import (
+    DesiccantState,
+    FeederStatus,
+    FeedingState,
+    FeedResult,
+    PlannedFeeding,
+    Prop,
+    food_goal,
+    plan_today,
+)
+from .api.schedule import GRAMS_PER_PORTION
 from .coordinator import FeederRecords
 from .data import Feeder, XiaomiPetFeederConfigEntry
 from .entity import FeederRecordsEntity, FeederStatusEntity, device_info
@@ -112,6 +123,10 @@ async def async_setup_entry(
         entities.extend(
             [
                 EatenTodaySensor(feeder),
+                DispensedTodaySensor(feeder),
+                FoodGoalSensor(feeder),
+                GoalProgressSensor(feeder),
+                FeedingsLeftSensor(feeder),
                 FeedingLogSensor(feeder),
                 DesiccantSensor(feeder),
                 UpdateModeSensor(feeder),
@@ -163,6 +178,127 @@ class EatenTodaySensor(FeederRecordsEntity, SensorEntity):
     def native_value(self) -> int:
         """Grams eaten since device midnight."""
         return self.coordinator.data.eaten_today
+
+
+class DispensedTodaySensor(FeederRecordsEntity, SensorEntity):
+    """Food dispensed today, whoever asked for it."""
+
+    _attr_translation_key = "dispensed_today"
+    _attr_device_class = SensorDeviceClass.WEIGHT
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_native_unit_of_measurement = UnitOfMass.GRAMS
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, feeder: Feeder) -> None:
+        """Initialize."""
+        super().__init__(feeder, "dispensed_today")
+
+    @property
+    def native_value(self) -> int:
+        """Grams dispensed since device midnight, from the number of portions."""
+        return GRAMS_PER_PORTION * sum(
+            r.portions or 0
+            for r in self.coordinator.data.today
+            if r.kind == "dispense" and r.result == FeedResult.OK
+        )
+
+
+class FeederPlanSensor(FeederStatusEntity, SensorEntity):
+    """Sensor about today's schedule: needs the schedule and the records."""
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the records too."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            self.feeder.records.async_add_listener(self._handle_coordinator_update)
+        )
+
+    @property
+    def plan(self) -> list[PlannedFeeding]:
+        """Today's scheduled feedings."""
+        records = self.feeder.records
+        # A feeding only failed once its record had time to arrive.
+        delay = (records.update_interval or timedelta()) + timedelta(minutes=5)
+        return plan_today(
+            self.coordinator.data,
+            records.data.today if records.data else [],
+            dt_util.utcnow().timestamp(),
+            delay.total_seconds(),
+        )
+
+    @property
+    def available(self) -> bool:
+        """Like the schedule progress, only while there is a schedule."""
+        status = self.coordinator.data
+        return (
+            super().available
+            and status is not None
+            and status.schedule.auto_feed
+            and bool(status.schedule.entries)
+        )
+
+
+class FoodGoalSensor(FeederPlanSensor):
+    """Food scheduled for today: the reference of the app's low consumption alert."""
+
+    _attr_translation_key = "food_goal"
+    _attr_device_class = SensorDeviceClass.WEIGHT
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfMass.GRAMS
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, feeder: Feeder) -> None:
+        """Initialize."""
+        super().__init__(feeder, "food_goal")
+
+    @property
+    def native_value(self) -> int:
+        """Grams."""
+        return food_goal(self.plan)
+
+
+class GoalProgressSensor(FeederPlanSensor):
+    """Food eaten today, as a percentage of the goal. It can go over 100."""
+
+    _attr_translation_key = "goal_progress"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = PERCENTAGE
+
+    def __init__(self, feeder: Feeder) -> None:
+        """Initialize."""
+        super().__init__(feeder, "goal_progress")
+
+    @property
+    def available(self) -> bool:
+        """The food eaten comes from the records."""
+        return super().available and self.feeder.records.last_update_success
+
+    @property
+    def native_value(self) -> int | None:
+        """Percentage, unless every feeding is skipped today."""
+        goal = food_goal(self.plan)
+        return round(self.feeder.records.data.eaten_today / goal * 100) if goal else None
+
+
+class FeedingsLeftSensor(FeederPlanSensor):
+    """Scheduled feedings left today; all of today's are in the attributes."""
+
+    _attr_translation_key = "feedings_left"
+    _unrecorded_attributes = frozenset({"feedings"})
+
+    def __init__(self, feeder: Feeder) -> None:
+        """Initialize."""
+        super().__init__(feeder, "feedings_left")
+
+    @property
+    def native_value(self) -> int:
+        """Number of feedings."""
+        return sum(f.state is FeedingState.PENDING for f in self.plan)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Today's scheduled feedings and what happened with each."""
+        return {"feedings": [f.as_dict() for f in self.plan]}
 
 
 class FeedingLogSensor(FeederRecordsEntity, SensorEntity):

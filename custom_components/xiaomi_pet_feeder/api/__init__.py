@@ -28,6 +28,7 @@ from .feeder import (
     device_midnight,
     device_now,
 )
+from .plan import FeedingState, PlannedFeeding, food_goal, plan_today
 from .schedule import FeedingSchedule, ScheduleEntry, ScheduleError
 
 __all__ = [
@@ -42,6 +43,8 @@ __all__ = [
     "FeederApi",
     "FeederStatus",
     "FeedingSchedule",
+    "FeedingState",
+    "PlannedFeeding",
     "Prop",
     "QrChallenge",
     "ScheduleEntry",
@@ -61,5 +64,7 @@ __all__ = [
     "XiaomiVerificationRequired",
     "device_midnight",
     "device_now",
+    "food_goal",
     "new_client_id",
+    "plan_today",
 ]

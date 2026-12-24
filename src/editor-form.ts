@@ -16,6 +16,7 @@ import {
 } from "@mdi/js";
 import {
   APPEARANCES,
+  DIAL_VALUES,
   DOMAIN,
   elementsOf,
   isShown,
@@ -67,6 +68,7 @@ export const toForm = (
     source: sourceOf(config),
     layout: layoutOf(config),
     appearance: config.appearance ?? "card",
+    dial_value: config.dial_value ?? "goal",
     portions_control: portionsControlOf(config),
     displayed_elements: displayedElements(config),
     ...(entity ? { entity, icon_entity: entities.bowl ?? entity } : {}),
@@ -91,15 +93,24 @@ const changeSource = (
   config: FeederCardConfig,
   source: Source,
 ): FeederCardConfig => {
-  const { device, entities, ...rest } = config;
+  const { device, entities, goal_entity, ...rest } = config;
   if (source === "entities") {
-    return { ...rest, entities: resolveEntities(hass, { ...rest, device }) };
+    return {
+      ...rest,
+      entities: resolveEntities(hass, { ...rest, device, goal_entity }),
+    };
   }
   const feeder =
     entityIds(entities ?? {})
       .map((entityId) => feederOf(hass, entityId))
       .find(Boolean) ?? findFeeder(hass);
-  return feeder ? { ...rest, device: feeder } : rest;
+  if (!feeder) return rest;
+  const goal = entities?.goal;
+  return {
+    ...rest,
+    device: feeder,
+    ...(goal && !feederOf(hass, goal) ? { goal_entity: goal } : {}),
+  };
 };
 
 const FIELD_ORDER: readonly string[] = [
@@ -107,6 +118,7 @@ const FIELD_ORDER: readonly string[] = [
   "layout",
   "device",
   "entities",
+  "goal_entity",
   "name",
   "icon",
   "color",
@@ -164,6 +176,7 @@ export const fromForm = (
     delete config.portions_control;
   }
   if (config.appearance === "card") delete config.appearance;
+  if (config.dial_value === "goal") delete config.dial_value;
   if (layout === "tile" && !previous.layout) delete config.layout;
   return orderFields(withoutEmpty(config));
 };
@@ -176,6 +189,7 @@ const ENTITY_SELECTORS: [Role | "problems", object][] = [
   ["status", { filter: { domain: ["sensor", "binary_sensor"] } }],
   ["bowl", { filter: { domain: NUMERIC_DOMAINS } }],
   ["eaten", { filter: { domain: NUMERIC_DOMAINS } }],
+  ["goal", { filter: { domain: NUMERIC_DOMAINS } }],
   ["progress", { filter: { domain: NUMERIC_DOMAINS } }],
   [
     "next",
@@ -187,6 +201,7 @@ const ENTITY_SELECTORS: [Role | "problems", object][] = [
     },
   ],
   ["log", { filter: { domain: "sensor" } }],
+  ["plan", { filter: { domain: "sensor" } }],
   ["portions", { filter: { domain: ["number", "input_number"] } }],
   [
     "feed",
@@ -225,7 +240,10 @@ export const formSchema = (
 ): FormSchema[] => {
   const text = (key: string) => localize(hass, key as TranslationKey);
   const layout = layoutOf(config);
-  const iconActions = layout === "tile" || layout === "overview";
+  const iconActions = ["tile", "overview", "day"].includes(layout);
+  const usesGoal =
+    isShown(config, "goal") ||
+    (layout === "dial" && config.dial_value !== "progress");
   const controls: FormSchema[] = [
     ...(isShown(config, "portions")
       ? [
@@ -317,6 +335,30 @@ export const formSchema = (
             },
           },
         },
+        ...(layout === "dial"
+          ? [
+              {
+                name: "dial_value",
+                required: true,
+                selector: {
+                  button_toggle: {
+                    options: DIAL_VALUES.map((value) => ({
+                      value,
+                      label: text(`editor.dial_value.${value}`),
+                    })),
+                  },
+                },
+              },
+            ]
+          : []),
+        ...(usesGoal && sourceOf(config) === "device"
+          ? [
+              {
+                name: "goal_entity",
+                selector: { entity: { filter: { domain: NUMERIC_DOMAINS } } },
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -433,7 +475,7 @@ export const fieldLabel = (
     : localize(hass, `editor.${name}` as TranslationKey);
 };
 
-const ENTITY_HELPERS = new Set(["next", "log", "problems"]);
+const ENTITY_HELPERS = new Set(["goal", "next", "log", "plan", "problems"]);
 
 export const fieldHelper = (
   hass: HomeAssistant,
@@ -442,4 +484,6 @@ export const fieldHelper = (
 ): string | undefined =>
   isEntityField(path) && ENTITY_HELPERS.has(name)
     ? localize(hass, `editor.entities.${name}_helper` as TranslationKey)
-    : undefined;
+    : name === "goal_entity"
+      ? localize(hass, "editor.goal_entity_helper")
+      : undefined;

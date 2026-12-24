@@ -15,6 +15,7 @@ import {
   type FeederCardConfig,
   type FeederEntities,
 } from "./config";
+import { DAY_ICONS, dayEntries } from "./day";
 import { fetchHours, hoursFromLog, type Hours } from "./consumption";
 import {
   computeDomain,
@@ -28,9 +29,11 @@ import {
   feedAction,
   findAlert,
   formatNextFeeding,
+  goalPercent,
   GRAMS_PER_PORTION,
   isDispensing,
   portionOptions,
+  readGoal,
   readPortions,
   stateOf,
   type Alert,
@@ -44,7 +47,12 @@ import {
   type Gesture,
 } from "./ha/actions";
 import { fireEvent } from "./ha/fire-event";
-import { computeCssColor, formatHour } from "./ha/format";
+import {
+  computeCssColor,
+  formatHour,
+  formatPercent,
+  formatTime,
+} from "./ha/format";
 import type {
   HassEntity,
   HomeAssistant,
@@ -52,7 +60,7 @@ import type {
   LovelaceGridOptions,
 } from "./ha/types";
 import { localize, type TranslationKey } from "./localize/localize";
-import { gridOptions } from "./size";
+import { gridOptions, rowsHeight } from "./size";
 import { cardStyles } from "./styles";
 
 type ActionEvent = CustomEvent<{ action: Gesture }>;
@@ -196,6 +204,13 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
     return localize(this.hass, key, values);
   }
 
+  /** In a sections view the rows decide the height, unless they are `auto`. */
+  private get _fixedHeight(): boolean {
+    return (
+      this.layout === "grid" && this._config!.grid_options?.rows !== "auto"
+    );
+  }
+
   private _shows(element: Element): boolean {
     return isShown(this._config!, element);
   }
@@ -239,6 +254,7 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
         class=${classMap({
           [layout]: true,
           plain: this._config.appearance === "plain",
+          "fixed-height": this._fixedHeight,
           alert: Boolean(alert),
           error: alert?.severity === "error",
           dispensing,
@@ -249,7 +265,7 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
         })}
       >
         ${
-          layout === "tile" || layout === "overview"
+          ["tile", "overview", "day"].includes(layout)
             ? this._renderTile(feeder)
             : html`
                 ${this._renderBackground(feeder)}
@@ -371,6 +387,71 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
     return { value: join("value"), unit: join("unit") || undefined };
   }
 
+  /** The goal of the day, if there is one and the card shows it. */
+  private _goal({ entities }: Feeder): HassEntity | undefined {
+    const stateObj = stateOf(this.hass!, entities.goal);
+    return this._shows("goal") && readGoal(stateObj) ? stateObj : undefined;
+  }
+
+  /** Food eaten today, with the goal next to it: "31 of 40 g". */
+  private _eatenOfGoal(eaten: HassEntity, feeder: Feeder): string {
+    const goal = isUsable(eaten) ? this._goal(feeder) : undefined;
+    if (!goal) return this.hass!.formatEntityState(eaten);
+    const sameUnit =
+      eaten.attributes.unit_of_measurement ===
+      goal.attributes.unit_of_measurement;
+    return this._text("card.of_goal", {
+      value: sameUnit
+        ? this._parts(eaten).value
+        : this.hass!.formatEntityState(eaten),
+      goal: this.hass!.formatEntityState(goal),
+    });
+  }
+
+  /** "Eaten today", or "Eaten of 40 g" when there is a goal. */
+  private _eatenLabel(feeder: Feeder): string {
+    const goal = this._goal(feeder);
+    return goal
+      ? this._text("label.eaten_of", {
+          goal: this.hass!.formatEntityState(goal),
+        })
+      : this._text("label.eaten");
+  }
+
+  /** What the dial measures; without a goal, the schedule. */
+  private _dialValue({ entities }: Feeder): {
+    label: string;
+    text: string;
+    value?: number;
+  } {
+    const hass = this.hass!;
+    const goal =
+      this._config!.dial_value === "progress"
+        ? undefined
+        : goalPercent(
+            stateOf(hass, entities.eaten),
+            stateOf(hass, entities.goal),
+          );
+    if (goal !== undefined) {
+      return {
+        label: this._text("label.goal"),
+        text: this._text("card.goal_percent", {
+          value: formatPercent(hass, goal),
+        }),
+        value: goal,
+      };
+    }
+    const label = this._text("label.progress");
+    const progress = stateOf(hass, entities.progress);
+    return isUsable(progress)
+      ? {
+          label,
+          text: `${label} ${hass.formatEntityState(progress)}`,
+          value: Number(progress.state),
+        }
+      : { label, text: `${label} ${NO_VALUE}` };
+  }
+
   /** The status in a line: what needs attention, or what comes next. */
   private _statusLine({ notice, next, main, entities }: Feeder) {
     if (notice && this._shows("state")) return notice;
@@ -394,7 +475,12 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
       ] as const;
       for (const [element, key] of readings) {
         const reading = this._reading(element, feeder);
-        if (reading) parts.push(this._text(key, { value: reading.text }));
+        if (!reading) continue;
+        const value =
+          element === "eaten" && isUsable(reading.stateObj)
+            ? this._eatenOfGoal(reading.stateObj, feeder)
+            : reading.text;
+        parts.push(this._text(key, { value }));
       }
       if (next && this._shows("next")) {
         parts.push(this._text("card.next_feeding", { time: next }));
@@ -617,7 +703,7 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
     // A slider has no number of its own next to the button.
     const portions =
       portionsControlOf(this._config!) === "slider" &&
-      ["tile", "graph"].includes(layoutOf(this._config!))
+      ["tile", "graph", "day"].includes(layoutOf(this._config!))
         ? this._portions(feeder)
         : undefined;
     return html`
@@ -648,12 +734,18 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
 
   private _renderTile(feeder: Feeder) {
     const config = this._config!;
-    const overview = layoutOf(config) === "overview";
-    const line = overview ? this._statusLine(feeder) : this._tileLine(feeder);
+    const layout = layoutOf(config);
+    const line =
+      layout === "tile" ? this._tileLine(feeder) : this._statusLine(feeder);
     const name = this._shows("name") ? feeder.name : undefined;
     const icon = this._shows("icon");
     const body = html`
-      ${overview ? this._renderMetrics(feeder) : nothing}
+      ${layout === "tile" ? nothing : this._renderMetrics(feeder)}
+      ${
+        layout === "day"
+          ? html`${this._renderGoal(feeder)}${this._renderDay(feeder)}`
+          : nothing
+      }
       ${this._renderControls(feeder)}
     `;
     if (!icon && !name && !line) {
@@ -661,9 +753,8 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
     }
     return html`
       <ha-tile-container
-        .fixedInfoHeight=${
-          this.layout === "grid" && config.grid_options?.rows !== "auto"
-        }
+        style=${`--natural-height:${rowsHeight(gridOptions(config).rows as number)}px`}
+        .fixedInfoHeight=${this._fixedHeight}
         .interactive=${this._interactive}
         .actionHandlerOptions=${this._gestures}
         @action=${this._cardAction}
@@ -713,6 +804,79 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
     `;
   }
 
+  /** The goal as a bar, for the daily plan. */
+  private _renderGoal(feeder: Feeder) {
+    const goal = this._goal(feeder);
+    const percent = goalPercent(
+      stateOf(this.hass!, feeder.entities.eaten),
+      goal,
+    );
+    if (!goal || percent === undefined) return nothing;
+    const value = formatPercent(this.hass!, percent);
+    return html`
+      <button
+        type="button"
+        class="goal"
+        @click=${this._moreInfo(goal.entity_id)}
+      >
+        <span class="legend">
+          <span>${this._text("label.goal")}</span>
+          <span>
+            ${this._text("card.percent_of_goal", {
+              value,
+              goal: this.hass!.formatEntityState(goal),
+            })}
+          </span>
+        </span>
+        <span class="track">
+          <span
+            class="fill"
+            style=${styleMap({ width: `${Math.min(100, percent)}%` })}
+          ></span>
+        </span>
+      </button>
+    `;
+  }
+
+  /** What was fed and eaten today, and what is still to come. */
+  private _renderDay({ entities }: Feeder) {
+    const plan = this._shows("plan");
+    const meals = this._shows("meals");
+    if (!plan && !meals) return nothing;
+    const hass = this.hass!;
+    const entries = dayEntries(hass, entities, { plan, meals });
+    if (!entries.length) {
+      return html`<p class="empty">${this._text("card.no_records")}</p>`;
+    }
+    return html`
+      <div class="entries" style=${`--entries:${entries.length}`}>
+        ${entries.map(({ kind, time, label, portions, grams, stateObj }) => {
+          const amount =
+            grams !== undefined
+              ? `${grams} g`
+              : portions
+                ? `${portions} ${this._text(
+                    portions === 1 ? "card.portion" : "card.portions_unit",
+                  )}`
+                : "";
+          return html`
+            <button
+              type="button"
+              class="entry ${kind}"
+              title=${this._text(label)}
+              @click=${this._moreInfo(stateObj.entity_id)}
+            >
+              <span class="time">${formatTime(hass, time)}</span>
+              <ha-svg-icon .path=${DAY_ICONS[kind]}></ha-svg-icon>
+              <span class="label">${this._text(label)}</span>
+              <span class="value">${amount}</span>
+            </button>
+          `;
+        })}
+      </div>
+    `;
+  }
+
   private _renderMetrics(feeder: Feeder) {
     const metrics = (["bowl", "eaten", "progress"] as const).flatMap(
       (element) => {
@@ -721,6 +885,7 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
       },
     );
     if (!metrics.length) return nothing;
+    const layout = layoutOf(this._config!);
     return html`
       <div class="metrics">
         ${metrics.map(
@@ -731,7 +896,13 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
               @click=${this._moreInfo(stateObj.entity_id)}
             >
               <span class="value">${text}</span>
-              <span class="label">${this._text(`label.${element}`)}</span>
+              <span class="label">
+                ${
+                  element === "eaten" && layout === "overview"
+                    ? this._eatenLabel(feeder)
+                    : this._text(`label.${element}`)
+                }
+              </span>
               <ha-ripple></ha-ripple>
             </button>
           `,
@@ -756,7 +927,7 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
   private _renderDial(feeder: Feeder) {
     const bowl = this._reading("bowl", feeder);
     const eaten = this._reading("eaten", feeder);
-    const progress = this._reading("progress", feeder);
+    const dial = this._dialValue(feeder);
     const primary = eaten ?? bowl;
     const line = this._statusLine(feeder);
     return html`
@@ -770,12 +941,8 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
           <div class="gauge">
             <ha-control-circular-slider
               readonly
-              .label=${this._text("label.progress")}
-              .value=${
-                progress && isUsable(progress.stateObj)
-                  ? Number(progress.stateObj.state)
-                  : undefined
-              }
+              .label=${dial.label}
+              .value=${dial.value && Math.min(100, dial.value)}
               .min=${0}
               .max=${100}
             ></ha-control-circular-slider>
@@ -784,7 +951,7 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
                 primary
                   ? html`
                       <p class="primary">
-                        ${this._text(eaten ? "label.eaten" : "label.bowl")}
+                        ${eaten ? this._eatenLabel(feeder) : this._text("label.bowl")}
                       </p>
                       ${this._renderBigNumber(primary.stateObj)}
                     `
@@ -805,12 +972,8 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
               }
             </div>
             ${
-              progress
-                ? html`
-                    <div class="foot">
-                      ${this._text("label.progress")} ${progress.text}
-                    </div>
-                  `
+              this._shows("progress")
+                ? html`<div class="foot">${dial.text}</div>`
                 : nothing
             }
           </div>
@@ -824,6 +987,7 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
   private _renderGraph(feeder: Feeder) {
     const eaten = this._reading("eaten", feeder);
     const reading = eaten && this._parts(eaten.stateObj);
+    const goal = this._goal(feeder);
     const icon = this._shows("icon");
     const name = this._shows("name");
     return html`
@@ -849,7 +1013,12 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
                   ${reading.value}
                   <span class="unit">
                     ${this._text("card.eaten_today", {
-                      value: reading.unit ?? "",
+                      value: goal
+                        ? this._text("card.of_goal", {
+                            value: "",
+                            goal: this.hass!.formatEntityState(goal),
+                          }).trim()
+                        : (reading.unit ?? ""),
                     }).trim()}
                   </span>
                 </div>

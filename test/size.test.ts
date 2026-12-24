@@ -23,12 +23,13 @@ describe("size in a sections view", () => {
     expect(rows({ layout: "overview" })).toBe(4);
     expect(rows({ layout: "dial" })).toBe(7);
     expect(rows({ layout: "graph" })).toBe(6);
+    expect(rows({ layout: "day" })).toBe(6);
   });
 
-  it("lets a dial shrink", () => {
+  it.each(["dial", "day"] as const)("lets the %s layout shrink", (layout) => {
     const options = gridOptions({
       type: "custom:xiaomi-pet-feeder-card",
-      layout: "dial",
+      layout,
     });
     expect(options.min_rows).toBeLessThan(options.rows as number);
   });

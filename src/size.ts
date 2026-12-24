@@ -18,12 +18,17 @@ const HEADER = 56;
 const CONTROL = 42;
 const GAP = 12;
 const PADDING = 12;
+const DAY_ENTRY = 28;
 
 const rowsFor = (height: number): number =>
   Math.max(1, Math.ceil((height + ROW_GAP) / (ROW + ROW_GAP)));
 
 const stack = (heights: number[]): number =>
   heights.reduce((sum, height) => sum + height + GAP, 0);
+
+/** Height in pixels of a number of rows. */
+export const rowsHeight = (rows: number): number =>
+  rows * (ROW + ROW_GAP) - ROW_GAP;
 
 export const gridOptions = (config: FeederCardConfig): LovelaceGridOptions => {
   const has = (...elements: Element[]) =>
@@ -55,6 +60,21 @@ export const gridOptions = (config: FeederCardConfig): LovelaceGridOptions => {
           ...(has("portions") ? [CONTROL + label] : []),
           ...(has("feed") ? [CONTROL] : []),
         ]);
+      break;
+    }
+    case "day": {
+      const metrics = has("bowl", "eaten", "progress");
+      const rest =
+        (has("icon", "name", "state", "next") ? HEADER : PADDING) +
+        stack([
+          ...(metrics ? [narrow ? metrics * 24 - 4 : 44] : []),
+          ...(has("goal") ? [28] : []),
+          ...controlRows,
+        ]);
+      const list = (entries: number) =>
+        has("plan", "meals") ? entries * DAY_ENTRY + GAP : 0;
+      height = rest + list(5);
+      minHeight = rest + list(2);
       break;
     }
     case "dial": {

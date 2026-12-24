@@ -118,6 +118,24 @@ export const readPortions = (
   };
 };
 
+/** The grams a pet is expected to eat today; undefined without a goal. */
+export const readGoal = (
+  stateObj: HassEntity | undefined,
+): number | undefined => {
+  const goal = isUsable(stateObj) ? Number(stateObj.state) : NaN;
+  return goal > 0 ? goal : undefined;
+};
+
+/** Food eaten, as a percentage of the goal. It can go over 100. */
+export const goalPercent = (
+  eaten: HassEntity | undefined,
+  goal: HassEntity | undefined,
+): number | undefined => {
+  const grams = readGoal(goal);
+  const value = isUsable(eaten) ? Number(eaten.state) : NaN;
+  return grams && !isNaN(value) ? (value / grams) * 100 : undefined;
+};
+
 const SELECT_SIZE = 5;
 
 /** The amounts of the segmented control; it always has the current one. */
