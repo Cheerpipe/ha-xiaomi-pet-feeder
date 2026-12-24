@@ -117,6 +117,61 @@ describe("card", () => {
     expect(text(none, ".primary")).toBe("Eaten today");
   });
 
+  it("spreads the dial over a height with room to spare", async () => {
+    const height = vi
+      .spyOn(HTMLElement.prototype, "clientHeight", "get")
+      .mockReturnValue(736);
+    const resized: (() => void)[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const mountIn = async (
+      layout: string | undefined,
+      config: Partial<FeederCardConfig> = {},
+    ) => {
+      const card = await mount({ device: DEVICE, layout: "dial", ...config });
+      card.layout = layout;
+      resized.at(-1)!();
+      await card.updateComplete;
+      return card;
+    };
+    try {
+      const card = await mountIn("grid");
+      expect(find(card, "ha-card.tall")).toBeTruthy();
+      expect(text(card, ".current .label")).toBe("Next feeding");
+      expect(find(card, ".state-line")).toBeNull();
+      expect(find(card, ".stepper")).toBeNull();
+      expect(find(card, "ha-control-number-buttons")).toBeTruthy();
+      expect(text(card, ".feed small")).toBe("≈ 20 g");
+
+      // A height that follows the content has none to spare.
+      for (const other of [
+        await mountIn(undefined),
+        await mountIn("grid", { grid_options: { rows: "auto" } }),
+      ]) {
+        expect(find(other, "ha-card.tall")).toBeNull();
+        expect(find(other, ".state-line")).toBeTruthy();
+        expect(find(other, ".stepper")).toBeTruthy();
+      }
+
+      // It goes back when the height does.
+      height.mockReturnValue(440);
+      resized[0]();
+      await card.updateComplete;
+      expect(find(card, "ha-card.tall")).toBeNull();
+    } finally {
+      height.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("takes another goal for the feeder", async () => {
     const hass = makeHass({ "input_number.meta": ["62"] });
     const card = await mount(

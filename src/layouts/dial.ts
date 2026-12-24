@@ -12,7 +12,8 @@ import {
   eatenLabel,
   NO_VALUE,
   reading,
-  statusLine,
+  type Status,
+  statusOf,
 } from "../readings";
 import { CONTROL, PADDING, stack } from "../rows";
 import { shows, text, type View } from "../view";
@@ -99,10 +100,19 @@ const renderInfo = (view: View) => {
   `;
 };
 
+/** The status above the dial, like the readings of the native more-info. */
+const renderCurrent = ({ label, value }: Status) => html`
+  <div class="current">
+    <p class="label">${label}</p>
+    <p class="value">${value}</p>
+  </div>
+`;
+
 export const dial: LayoutDefinition = {
   render: (view) => {
     const measured = arcValue(view);
-    const line = statusLine(view);
+    const status = statusOf(view);
+    const { tall } = view;
     return html`
       ${renderBackground(view)}
       <div class="content">
@@ -111,6 +121,7 @@ export const dial: LayoutDefinition = {
             ? html`<p class="title">${view.feeder.name}</p>`
             : nothing
         }
+        ${tall && status ? renderCurrent(status) : nothing}
         <div class="gauge-area">
           <div class="gauge">
             <ha-control-circular-slider
@@ -128,9 +139,13 @@ export const dial: LayoutDefinition = {
             }
           </div>
         </div>
-        ${line ? html`<p class="state-line">${line}</p>` : nothing}
+        ${
+          !tall && status
+            ? html`<p class="state-line">${status.line}</p>`
+            : nothing
+        }
         ${renderLog(view)}
-        ${renderControls(view, { legend: true, stepper: true })}
+        ${renderControls(view, { legend: true, stepper: !tall, weight: tall })}
       </div>
     `;
   },
@@ -212,9 +227,10 @@ export const dial: LayoutDefinition = {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 1.5cqw;
+        gap: min(2.5cqw, 8px);
         font-size: clamp(12px, 6cqw, 16px);
-        line-height: 1.4;
+        line-height: var(--ha-line-height-normal);
+        letter-spacing: 0.1px;
         --mdc-icon-size: 16px;
       }
       .gauge .info p {
@@ -224,7 +240,7 @@ export const dial: LayoutDefinition = {
         gap: 4px;
         white-space: nowrap;
       }
-      .gauge .info .primary {
+      .gauge .info :is(.primary, .secondary) {
         font-weight: var(--ha-font-weight-medium);
       }
       .gauge ha-big-number {
@@ -255,6 +271,86 @@ export const dial: LayoutDefinition = {
       .alert .state-line {
         color: var(--primary-text-color);
         font-weight: var(--ha-font-weight-medium);
+      }
+      /* Wider than a phone, the controls don't stretch with the card. */
+      @container (min-width: 500px) {
+        .dial .controls {
+          align-self: center;
+          width: 345px;
+        }
+      }
+
+      /*
+       * With height to spare, the places and sizes of the native more-info of
+       * a climate: what is current at the top, the dial centered in what is
+       * left, and the controls in a row at the bottom.
+       */
+      .dial.tall {
+        --feature-height: 48px;
+      }
+      .dial.tall .content {
+        padding: 24px;
+        gap: 24px;
+        justify-content: space-between;
+      }
+      .current {
+        flex: none;
+        text-align: center;
+      }
+      .current p {
+        margin: 0;
+        line-height: var(--ha-line-height-condensed);
+      }
+      .current .label {
+        margin-bottom: 4px;
+        font-size: var(--ha-font-size-m);
+        letter-spacing: 0.4px;
+        opacity: 0.8;
+      }
+      .current .value {
+        font-size: var(--ha-font-size-xl);
+        font-weight: var(--ha-font-weight-medium);
+      }
+      .dial.tall .gauge-area {
+        flex: 1 1 296px;
+        max-height: none;
+        align-items: center;
+      }
+      .dial.tall:not(.has-day) .gauge {
+        width: min(100cqw, 100cqh, 320px);
+      }
+      .dial.tall:not(.has-day) .current + .gauge-area {
+        margin-top: 16px;
+      }
+      /* The log goes up to the arc, into the empty part of its square. */
+      .dial.tall.has-day .gauge {
+        margin-bottom: calc(min(100cqw, 108cqh, 320px) * -0.074);
+      }
+      .dial.tall.fixed-height .entries {
+        flex: 1000 1 140px;
+      }
+      .dial.tall p.empty {
+        flex: none;
+        text-align: center;
+      }
+      .dial.tall .controls {
+        flex-flow: row wrap;
+        justify-content: center;
+      }
+      .dial.tall .controls > * {
+        flex: 1 1 130px;
+      }
+      /* The segments and the slider need the whole width. */
+      .dial.tall .portions:has(.legend) {
+        flex-basis: 100%;
+      }
+      .dial.tall .feed {
+        max-width: calc(50% - 6px);
+      }
+      @container (max-width: 271px) {
+        .dial.tall .feed {
+          max-width: none;
+        }
       }
     }
   `,

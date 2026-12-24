@@ -81,6 +81,10 @@ export const logStyles = css`
       min-height: 56px;
       max-height: calc(var(--entries) * 28px);
     }
+    /* With height to spare, a short list leaves the controls at the bottom. */
+    .tall.has-day .controls {
+      margin-top: auto;
+    }
     p.empty {
       flex: 1;
       margin: 0;

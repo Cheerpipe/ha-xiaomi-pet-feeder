@@ -17,6 +17,8 @@ export interface ControlsOptions {
   legend?: boolean;
   /** The round buttons of the native thermostat, instead of the bar. */
   stepper?: boolean;
+  /** The weight in the feed button, when nothing else has room for it. */
+  weight?: boolean;
 }
 
 /** Only the integration's portions have a known weight. */
@@ -148,13 +150,17 @@ const renderPortions = (
   `;
 };
 
-const renderFeed = (view: View, { legend }: ControlsOptions) => {
+const renderFeed = (view: View, { legend, weight }: ControlsOptions) => {
   const { hass, config, feeder, portions, dispenser } = view;
   const stateObj = stateOf(hass, feeder.entities.feed);
   if (!stateObj || !shows(view, "feed")) return nothing;
   // Without a legend, nothing else says the amount of a slider.
   const amount =
     portionsControlOf(config) === "slider" && !legend ? portions : undefined;
+  const grams =
+    weight && portions && portionsControlOf(config) === "buttons"
+      ? gramsOf(view, portions)
+      : undefined;
   const feed = (ev: Event) => {
     ev.stopPropagation();
     const button = ev.currentTarget as HTMLElement;
@@ -172,6 +178,7 @@ const renderFeed = (view: View, { legend }: ControlsOptions) => {
           ${config.action_name || text(view, "card.feed")}${
             amount ? ` (${amount.value})` : nothing
           }
+          ${grams ? html`<small>${grams}</small>` : nothing}
         </span>
       </ha-action-result>
     </ha-control-button>
@@ -236,6 +243,21 @@ export const controlsStyles = css`
       gap: 8px;
       min-width: 0;
       white-space: nowrap;
+    }
+    /* Without room for the weight, it wraps to a line that isn't seen. */
+    .feed .label:has(small) {
+      flex-wrap: wrap;
+      height: 20px;
+      line-height: 20px;
+      overflow: hidden;
+    }
+    .feed:has(small) {
+      --control-button-padding: 8px 4px;
+    }
+    .feed .label small {
+      font-size: var(--ha-font-size-s);
+      font-weight: var(--ha-font-weight-normal);
+      color: var(--secondary-text-color);
     }
     .feed ha-state-icon {
       color: var(--feeder-button-color, var(--feature-color));

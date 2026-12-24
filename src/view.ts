@@ -27,6 +27,8 @@ export interface View {
   fixedHeight: boolean;
   /** What the card needs for its content, in pixels. */
   naturalHeight: number;
+  /** Whether there is height to spare, as in a popup on a phone. */
+  tall: boolean;
 }
 
 export const shows = ({ config }: View, element: Element): boolean =>

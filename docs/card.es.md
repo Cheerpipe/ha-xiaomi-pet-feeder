@@ -35,6 +35,8 @@ La meta es la comida programada para hoy: las porciones de las comidas de hoy, a
 
 El arco del diseño circular y la barra del plan del día muestran cuánto de esa meta comió tu mascota. Si come más de lo programado, por ejemplo porque la alimentaste a mano, el arco queda completo y el texto pasa del 100 %. Si no hay meta, como cuando la alimentación automática está apagada, el arco muestra el progreso del programa.
 
+Cuando sobra alto, como en un popup en el teléfono, el diseño circular se ordena como el more-info de climate de Home Assistant: la próxima comida arriba, el arco al centro, y las porciones y el botón para alimentar en una fila abajo. Si el popup ya tiene título, oculta el nombre del comedero con `show_name: false`.
+
 Para usar una meta propia, elige en `goal_entity` cualquier sensor o número en gramos. Para que el arco muestre siempre el programa, usa `dial_value: progress`.
 
 ```yaml
@@ -179,11 +181,12 @@ El editor visual conserva las opciones de `uix` tal como están.
 | Selector | Qué es |
 |---|---|
 | `ha-card.tile`, `.overview`, `.dial`, `.graph`, `.day` | El diseño |
+| `ha-card.tall` | A la card le sobra alto, como en un popup |
 | `ha-card.alert`, `.alert.error`, `.dispensing`, `.unavailable`, `.plain` | El estado y la apariencia |
 | `ha-tile-icon`, `ha-tile-info`, `ha-tile-badge`, `.icon` | Encabezado de la tile, del resumen y del plan del día |
 | `.metrics`, `.metric.bowl`, `.metric.eaten`, `.metric.progress`, con `.value` y `.label` | Resumen y plan del día |
 | `.goal`, `.track`, `.fill` | Barra de la meta en el plan del día |
 | `ha-card.has-day`, `.entries`, `.entry` (`.pending`, `.dispensed`, `.manual`, `.failed`, `.skipped`, `.meal`), con `.time`, `.label` y `.value` | Registro del día |
-| `.title`, `.gauge`, `.info`, `.foot`, `.state-line`, `.stepper`, `.amount` | Circular |
+| `.title`, `.current`, `.gauge`, `.info`, `.foot`, `.state-line`, `.stepper`, `.amount` | Circular |
 | `.header`, `.reading`, `.chart`, `.bar`, `.axis`, `.row`, `.row.alert` | Gráfico |
 | `.controls`, `.portions`, `.feed` | Porciones y botón para alimentar |

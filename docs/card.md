@@ -35,6 +35,8 @@ The goal is the food scheduled for today: the portions of today's feedings, at a
 
 The arc of the dial and the bar of the daily plan show how much of that goal your pet has eaten. If your pet eats more than what was scheduled, for example because you fed it by hand, the arc is full and the text goes over 100 %. Without a goal, as when automatic feeding is off, the arc shows the progress of the schedule.
 
+With height to spare, as in a popup on a phone, the dial is laid out like Home Assistant's climate more-info: the next feeding at the top, the arc in the middle, and the portions and the feed button in a row at the bottom. If the popup already has a title, hide the feeder's name with `show_name: false`.
+
 To use a goal of your own, choose any sensor or number in grams in `goal_entity`. To have the arc always show the schedule, set `dial_value: progress`.
 
 ```yaml
@@ -179,11 +181,12 @@ The visual editor keeps the `uix` options as they are.
 | Selector | What it is |
 |---|---|
 | `ha-card.tile`, `.overview`, `.dial`, `.graph`, `.day` | The layout |
+| `ha-card.tall` | The card has height to spare, as in a popup |
 | `ha-card.alert`, `.alert.error`, `.dispensing`, `.unavailable`, `.plain` | The state and appearance |
 | `ha-tile-icon`, `ha-tile-info`, `ha-tile-badge`, `.icon` | Header of the tile, the overview and the daily plan |
 | `.metrics`, `.metric.bowl`, `.metric.eaten`, `.metric.progress`, with `.value` and `.label` | Overview and daily plan |
 | `.goal`, `.track`, `.fill` | Goal bar of the daily plan |
 | `ha-card.has-day`, `.entries`, `.entry` (`.pending`, `.dispensed`, `.manual`, `.failed`, `.skipped`, `.meal`), with `.time`, `.label` and `.value` | Log of the day |
-| `.title`, `.gauge`, `.info`, `.foot`, `.state-line`, `.stepper`, `.amount` | Dial |
+| `.title`, `.current`, `.gauge`, `.info`, `.foot`, `.state-line`, `.stepper`, `.amount` | Dial |
 | `.header`, `.reading`, `.chart`, `.bar`, `.axis`, `.row`, `.row.alert` | Graph |
 | `.controls`, `.portions`, `.feed` | Portions and feed button |

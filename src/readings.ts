@@ -56,17 +56,36 @@ export const eatenLabel = (view: View): string => {
     : text(view, "label.eaten");
 };
 
-/** The status in a line: what needs attention, or what comes next. */
-export const statusLine = (view: View): string | undefined => {
+export interface Status {
+  label: string;
+  value: string;
+  /** Both in a line; a state needs no label to be understood. */
+  line: string;
+}
+
+/** What needs attention, or what comes next. */
+export const statusOf = (view: View): Status | undefined => {
   const { notice, next, main, entities } = view.feeder;
-  if (notice && shows(view, "state")) return notice;
+  const state = (value: string): Status => ({
+    label: text(view, "label.state"),
+    value,
+    line: value,
+  });
+  if (notice && shows(view, "state")) return state(notice);
   if (next && shows(view, "next")) {
-    return text(view, "card.next_feeding", { time: next });
+    return {
+      label: text(view, "label.next"),
+      value: next,
+      line: text(view, "card.next_feeding", { time: next }),
+    };
   }
   return shows(view, "state") && entities.status
-    ? view.hass.formatEntityState(main)
+    ? state(view.hass.formatEntityState(main))
     : undefined;
 };
+
+export const statusLine = (view: View): string | undefined =>
+  statusOf(view)?.line;
 
 /** Whether it is an entity of the integration. */
 export const isOurs = ({ hass }: View, stateObj: HassEntity): boolean =>

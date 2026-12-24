@@ -23,7 +23,7 @@ import type {
 } from "./ha/types";
 import { LAYOUT } from "./layouts";
 import { localize } from "./localize/localize";
-import { gridOptions, naturalHeight } from "./size";
+import { gridOptions, isTall, naturalHeight } from "./size";
 import { cardStyles } from "./styles";
 
 const HASS_KEYS = [
@@ -88,6 +88,40 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
 
   private readonly _hours = new HoursReader(() => this._changed());
 
+  private _height = 0;
+
+  private readonly _resize = new ResizeObserver(() => {
+    const before = this._tall;
+    this._height = this.clientHeight;
+    if (this._tall !== before) this._changed();
+  });
+
+  /** In a sections view the rows decide the height, unless they are `auto`. */
+  private get _fixedHeight(): boolean {
+    return (
+      this.layout === "grid" && this._config?.grid_options?.rows !== "auto"
+    );
+  }
+
+  /** Only a height that doesn't depend on the content can have some to spare. */
+  private get _tall(): boolean {
+    return (
+      this._fixedHeight &&
+      this._config !== undefined &&
+      isTall(this._config, this._height)
+    );
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this._resize.observe(this);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._resize.disconnect();
+  }
+
   setConfig(config: FeederCardConfig): void {
     if (!config) throw new Error("Invalid configuration");
     assertConfig(config);
@@ -132,9 +166,8 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
     }
     const { alert, dispensing, unavailable, entities } = feeder;
     const layout = layoutOf(config);
-    // In a sections view the rows decide the height, unless they are `auto`.
-    const fixedHeight =
-      this.layout === "grid" && config.grid_options?.rows !== "auto";
+    const fixedHeight = this._fixedHeight;
+    const tall = this._tall;
     return html`
       <ha-card
         role="group"
@@ -143,6 +176,7 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
           [layout]: true,
           plain: config.appearance === "plain",
           "fixed-height": fixedHeight,
+          tall,
           "has-day": isShown(config, "plan") || isShown(config, "meals"),
           alert: Boolean(alert),
           error: alert?.severity === "error",
@@ -167,6 +201,7 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
           hours: this._hours.hours,
           fixedHeight,
           naturalHeight: naturalHeight(config),
+          tall,
         })}
       </ha-card>
     `;

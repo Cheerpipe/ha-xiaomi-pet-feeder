@@ -47,3 +47,7 @@ export const gridOptions = (config: FeederCardConfig): LovelaceGridOptions => {
 /** Height in pixels of the rows that the content needs. */
 export const naturalHeight = (config: FeederCardConfig): number =>
   rowsHeight(rowsOf(config).rows);
+
+/** Whether a height has at least one row more than the content needs. */
+export const isTall = (config: FeederCardConfig, height: number): boolean =>
+  height >= rowsHeight(Number(rowsOf(config).rows) + 1);
