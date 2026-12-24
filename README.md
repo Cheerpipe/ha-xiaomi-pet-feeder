@@ -163,7 +163,7 @@ The tests replay real responses captured from a feeder (anonymized), covering:
 - the config, reauth and options flows
 - the real-time updates from the official integration's entities
 
-The dashboard card is in `src/`, and the integration serves its built bundle from `custom_components/xiaomi_pet_feeder/www`. Build it and include it in the commit after changing the card:
+The dashboard card is in `src/`, with a file for each layout in `src/layouts/` and their shared parts in `src/pieces/`. The integration serves its built bundle from `custom_components/xiaomi_pet_feeder/www`. Build it and include it in the commit after changing the card:
 
 ```bash
 npm ci

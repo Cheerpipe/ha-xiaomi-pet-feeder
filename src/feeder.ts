@@ -1,6 +1,6 @@
 /** What the feeder is doing, read from its entities. */
-import { isUsable } from "./entities";
-import type { FeederEntities } from "./config";
+import type { FeederCardConfig, FeederEntities } from "./config";
+import { isUsable, mainEntity, resolveEntities } from "./entities";
 import { formatTime, fromWallClock } from "./ha/format";
 import type { HassEntity, HomeAssistant } from "./ha/types";
 
@@ -156,5 +156,45 @@ export const feedAction = (
   return {
     domain,
     service: ["button", "input_button"].includes(domain) ? "press" : "turn_on",
+  };
+};
+
+/** The feeder at a given moment. */
+export interface Feeder {
+  entities: FeederEntities;
+  main: HassEntity;
+  name: string;
+  alert?: Alert;
+  dispensing: boolean;
+  unavailable: boolean;
+  /** Alert, dispensing or unavailable: shown before anything else. */
+  notice?: string;
+  next?: string;
+}
+
+/** Undefined if there is no entity to read. */
+export const readFeeder = (
+  hass: HomeAssistant,
+  config: FeederCardConfig,
+): Feeder | undefined => {
+  const entities = resolveEntities(hass, config);
+  const main = stateOf(hass, mainEntity(entities));
+  if (!main) return undefined;
+  const alert = findAlert(hass, entities);
+  const dispensing = !alert && isDispensing(hass, entities);
+  const unavailable = main.state === "unavailable";
+  return {
+    entities,
+    main,
+    name:
+      hass.formatEntityName(main, config.name ?? { type: "device" }) ||
+      hass.formatEntityName(main),
+    alert,
+    dispensing,
+    unavailable,
+    notice:
+      alert?.text ??
+      (dispensing || unavailable ? hass.formatEntityState(main) : undefined),
+    next: formatNextFeeding(hass, stateOf(hass, entities.next)),
   };
 };

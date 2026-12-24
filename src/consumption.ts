@@ -2,6 +2,8 @@
  * Grams eaten in each hour of today: from the integration's feeding log, or
  * for any other sensor from the increases in its history.
  */
+import type { FeederEntities } from "./config";
+import { stateOf } from "./feeder";
 import { startOfDay, wallClock } from "./ha/format";
 import type { HassEntity, HomeAssistant } from "./ha/types";
 
@@ -72,3 +74,39 @@ export const fetchHours = async (
   });
   return hoursFromHistory(history[entityId] ?? [], timeZone);
 };
+
+/** Keeps the hours of the graph, and reads them only when they change. */
+export class HoursReader {
+  hours: Hours | undefined;
+
+  private _source: HassEntity | undefined;
+
+  private readonly _changed: () => void;
+
+  constructor(changed: () => void) {
+    this._changed = changed;
+  }
+
+  update(hass: HomeAssistant, { log, eaten }: FeederEntities): void {
+    const logObj = stateOf(hass, log);
+    const source = Array.isArray(logObj?.attributes.records)
+      ? logObj
+      : stateOf(hass, eaten);
+    if (source === this._source) return;
+    this._source = source;
+    const fromLog = hoursFromLog(source, hass.config.time_zone);
+    if (fromLog || !source) {
+      this.hours = fromLog;
+      return;
+    }
+    fetchHours(hass, source.entity_id).then(
+      (hours) => {
+        if (this._source !== source) return;
+        this.hours = hours;
+        this._changed();
+      },
+      // Without the history integration the graph stays empty.
+      () => undefined,
+    );
+  }
+}
