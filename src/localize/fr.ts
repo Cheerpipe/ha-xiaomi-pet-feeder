@@ -55,7 +55,7 @@ export const fr: Record<TranslationKey, string> = {
     "Facultatif, pour le graphique. Sans lui, le graphique utilise l'historique de la nourriture mangée aujourd'hui",
   "editor.entities.plan": "Repas programmés",
   "editor.entities.plan_helper":
-    "Facultatif, pour le programme du jour : le capteur des repas restants aujourd'hui",
+    "Facultatif, pour les repas du jour : le capteur des repas restants aujourd'hui",
   "editor.entities.portions": "Portions à distribuer",
   "editor.entities.feed": "Bouton pour nourrir",
   "editor.entities.problems": "Alertes",

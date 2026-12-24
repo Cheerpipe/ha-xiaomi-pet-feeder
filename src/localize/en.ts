@@ -53,7 +53,7 @@ export const en = {
     "Optional, for the graph. Without it, the graph uses the history of the food eaten today",
   "editor.entities.plan": "Scheduled feedings",
   "editor.entities.plan_helper":
-    "Optional, for the daily plan: the sensor of the feedings left today",
+    "Optional, for the feedings of the day: the sensor of the feedings left today",
   "editor.entities.portions": "Portions to dispense",
   "editor.entities.feed": "Feed button",
   "editor.entities.problems": "Alerts",

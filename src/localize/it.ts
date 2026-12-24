@@ -55,7 +55,7 @@ export const it: Record<TranslationKey, string> = {
     "Facoltativo, per il grafico. Senza, il grafico usa lo storico del cibo mangiato oggi",
   "editor.entities.plan": "Pasti programmati",
   "editor.entities.plan_helper":
-    "Facoltativo, per il piano del giorno: il sensore dei pasti rimanenti oggi",
+    "Facoltativo, per i pasti del giorno: il sensore dei pasti rimanenti oggi",
   "editor.entities.portions": "Porzioni da erogare",
   "editor.entities.feed": "Pulsante per nutrire",
   "editor.entities.problems": "Avvisi",

@@ -112,14 +112,19 @@ export const cardStyles = css`
     .dial .content {
       justify-content: center;
     }
-    .tile.fixed-height,
-    .overview.fixed-height {
+    :is(.tile, .overview).fixed-height:not(.has-day) {
       justify-content: center;
     }
-    :is(.tile, .overview).fixed-height ha-tile-container {
+    :is(.tile, .overview).fixed-height:not(.has-day) ha-tile-container {
       flex: 0 1 var(--natural-height);
     }
-    .day .content {
+    .title,
+    .header,
+    .reading,
+    .state-line {
+      flex: none;
+    }
+    .has-day .content {
       justify-content: flex-start;
     }
     .plain .content {
@@ -251,7 +256,7 @@ export const cardStyles = css`
     }
 
     /* Daily plan */
-    ha-card.day {
+    ha-card.has-day {
       --feeder-list-height: 240px;
     }
     .goal {
@@ -296,13 +301,17 @@ export const cardStyles = css`
       pointer-events: auto;
     }
     /* The header keeps its height and the list takes what is left. */
-    .day.fixed-height .content {
+    .has-day.fixed-height [slot="features"] {
       flex: 1000 1 auto;
     }
-    .day.fixed-height .entries {
+    .has-day.fixed-height .entries {
       flex: 1 1 0;
       min-height: 56px;
       max-height: calc(var(--entries) * 28px);
+    }
+    /* Shares the height with the dial or the graph. */
+    :is(.dial, .graph).fixed-height .entries {
+      flex-basis: 140px;
     }
     p.empty {
       flex: 1;
@@ -332,6 +341,13 @@ export const cardStyles = css`
       font-variant-numeric: tabular-nums;
       color: var(--secondary-text-color);
     }
+    /* What is still to come stands out from what already happened. */
+    .entry:not(.pending, .failed) {
+      color: var(--secondary-text-color);
+    }
+    .entry.pending {
+      font-weight: var(--ha-font-weight-medium);
+    }
     .entry .label {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -350,9 +366,6 @@ export const cardStyles = css`
     }
     .entry.failed ha-svg-icon {
       color: var(--feeder-error-color, var(--error-color));
-    }
-    .entry.skipped {
-      color: var(--secondary-text-color);
     }
     .entry.skipped .value {
       text-decoration: line-through;

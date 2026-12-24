@@ -24,6 +24,7 @@ describe("size in a sections view", () => {
     expect(rows({ layout: "dial" })).toBe(7);
     expect(rows({ layout: "graph" })).toBe(6);
     expect(rows({ layout: "day" })).toBe(6);
+    expect(rows({ layout: "dial", show_plan: true })).toBe(9);
   });
 
   it.each(["dial", "day"] as const)("lets the %s layout shrink", (layout) => {

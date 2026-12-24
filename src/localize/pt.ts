@@ -55,7 +55,7 @@ export const pt: Record<TranslationKey, string> = {
     "Opcional, para o gráfico. Sem ele, o gráfico usa o histórico da comida ingerida hoje",
   "editor.entities.plan": "Refeições programadas",
   "editor.entities.plan_helper":
-    "Opcional, para o plano do dia: o sensor das refeições restantes hoje",
+    "Opcional, para as refeições do dia: o sensor das refeições restantes hoje",
   "editor.entities.portions": "Porções a dispensar",
   "editor.entities.feed": "Botão para alimentar",
   "editor.entities.problems": "Alertas",

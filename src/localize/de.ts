@@ -56,7 +56,7 @@ export const de: Record<TranslationKey, string> = {
     "Optional, für das Diagramm. Ohne es nutzt das Diagramm den Verlauf des heute gefressenen Futters",
   "editor.entities.plan": "Geplante Fütterungen",
   "editor.entities.plan_helper":
-    "Optional, für den Tagesplan: der Sensor der heute verbleibenden Fütterungen",
+    "Optional, für die Fütterungen des Tages: der Sensor der heute verbleibenden Fütterungen",
   "editor.entities.portions": "Auszugebende Portionen",
   "editor.entities.feed": "Taste zum Füttern",
   "editor.entities.problems": "Warnungen",

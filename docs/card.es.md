@@ -77,8 +77,8 @@ entities:
 | `goal` | `sensor`, `number`, `input_number` | Meta de comida de hoy, en gramos |
 | `progress` | `sensor`, `number`, `input_number` | Progreso del programa, de 0 a 100 |
 | `next` | `calendar`, `sensor` (fecha y hora) | Próxima comida |
-| `log` | `sensor` | El registro de alimentación de esta integración, para el gráfico y el plan del día. Sin él, el gráfico usa el historial de `eaten` |
-| `plan` | `sensor` | **Comidas restantes hoy** de esta integración, para el plan del día |
+| `log` | `sensor` | El registro de alimentación de esta integración, para el gráfico y el registro del día. Sin él, el gráfico usa el historial de `eaten` |
+| `plan` | `sensor` | **Comidas restantes hoy** de esta integración, para el registro del día |
 | `portions` | `number`, `input_number` | Porciones a dispensar |
 | `feed` | `button`, `input_button`, `script`, `scene` | Lo que ejecuta el botón para alimentar |
 | `problems` | `binary_sensor` (lista) | Alertas que se muestran mientras están activas |
@@ -121,10 +121,20 @@ En el editor, márcalos o desmárcalos en **Contenido → Elementos visibles**. 
 | `show_progress` | no | sí | sí | no | sí |
 | `show_next` | no | sí | sí | sí | sí |
 | `show_graph` | – | – | – | sí | – |
-| `show_plan` | – | – | – | – | sí |
-| `show_meals` | – | – | – | – | sí |
+| `show_plan` | – | no | no | no | sí |
+| `show_meals` | – | no | no | no | sí |
 | `show_portions` | sí | sí | sí | sí | sí |
 | `show_feed` | sí | sí | sí | sí | sí |
+
+`show_plan` y `show_meals` forman el registro de alimentación de hoy, como el de la app de Xiaomi: `show_plan` muestra las comidas programadas y dispensadas, y `show_meals` lo que comió tu mascota. Se pueden agregar a todos los diseños menos la tile. En un popup alto, el diseño circular con el registro debajo muestra todo de un vistazo:
+
+```yaml
+type: custom:xiaomi-pet-feeder-card
+layout: dial
+device: 0123456789abcdef0123456789abcdef
+show_plan: true
+show_meals: true
+```
 
 Una alerta, una dispensación en curso o un comedero no disponible reemplazan a la próxima comida mientras duran. En la tile van antes que el resto.
 
@@ -160,7 +170,7 @@ El editor visual conserva las opciones de `uix` tal como están.
 | `--feeder-dial-color` | Arco del diseño circular |
 | `--feeder-bar-color` | Barras del gráfico |
 | `--feeder-goal-color` | Barra de la meta en el plan del día |
-| `--feeder-list-height` | Alto máximo de la lista del plan del día, cuando la card no tiene un alto fijo |
+| `--feeder-list-height` | Alto máximo del registro del día, cuando la card no tiene un alto fijo |
 | `--feeder-warning-color`, `--feeder-error-color` | Alertas |
 | `--feature-height`, `--feature-border-radius` | Control de porciones y botón para alimentar |
 
@@ -172,7 +182,8 @@ El editor visual conserva las opciones de `uix` tal como están.
 | `ha-card.alert`, `.alert.error`, `.dispensing`, `.unavailable`, `.plain` | El estado y la apariencia |
 | `ha-tile-icon`, `ha-tile-info`, `ha-tile-badge`, `.icon` | Encabezado de la tile, del resumen y del plan del día |
 | `.metrics`, `.metric.bowl`, `.metric.eaten`, `.metric.progress`, con `.value` y `.label` | Resumen y plan del día |
-| `.goal`, `.track`, `.fill`, `.entries`, `.entry` (`.pending`, `.dispensed`, `.manual`, `.failed`, `.skipped`, `.meal`), con `.time`, `.label` y `.value` | Plan del día |
+| `.goal`, `.track`, `.fill` | Barra de la meta en el plan del día |
+| `ha-card.has-day`, `.entries`, `.entry` (`.pending`, `.dispensed`, `.manual`, `.failed`, `.skipped`, `.meal`), con `.time`, `.label` y `.value` | Registro del día |
 | `.title`, `.gauge`, `.info`, `.foot`, `.state-line`, `.stepper`, `.amount` | Circular |
 | `.header`, `.reading`, `.chart`, `.bar`, `.axis`, `.row`, `.row.alert` | Gráfico |
 | `.controls`, `.portions`, `.feed` | Porciones y botón para alimentar |

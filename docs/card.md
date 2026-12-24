@@ -77,8 +77,8 @@ entities:
 | `goal` | `sensor`, `number`, `input_number` | Food goal for today, in grams |
 | `progress` | `sensor`, `number`, `input_number` | Schedule progress, from 0 to 100 |
 | `next` | `calendar`, `sensor` (timestamp) | Next feeding |
-| `log` | `sensor` | This integration's feeding log, for the graph and the daily plan. Without it, the graph uses the history of `eaten` |
-| `plan` | `sensor` | This integration's **Feedings left today**, for the daily plan |
+| `log` | `sensor` | This integration's feeding log, for the graph and the log of the day. Without it, the graph uses the history of `eaten` |
+| `plan` | `sensor` | This integration's **Feedings left today**, for the log of the day |
 | `portions` | `number`, `input_number` | Portions to dispense |
 | `feed` | `button`, `input_button`, `script`, `scene` | What the feed button runs |
 | `problems` | `binary_sensor` (list) | Alerts shown while they are on |
@@ -121,10 +121,20 @@ In the editor, check or uncheck them in **Content → Displayed elements**. In Y
 | `show_progress` | off | on | on | off | on |
 | `show_next` | off | on | on | on | on |
 | `show_graph` | – | – | – | on | – |
-| `show_plan` | – | – | – | – | on |
-| `show_meals` | – | – | – | – | on |
+| `show_plan` | – | off | off | off | on |
+| `show_meals` | – | off | off | off | on |
 | `show_portions` | on | on | on | on | on |
 | `show_feed` | on | on | on | on | on |
+
+`show_plan` and `show_meals` make today's feeding log, like the one in Xiaomi's app: `show_plan` lists the feedings and `show_meals` what your pet ate. They can be added to every layout but the tile. In a tall popup, the dial with the log below it shows everything at a glance:
+
+```yaml
+type: custom:xiaomi-pet-feeder-card
+layout: dial
+device: 0123456789abcdef0123456789abcdef
+show_plan: true
+show_meals: true
+```
 
 An alert, a dispense in progress or an unavailable feeder replaces the next feeding while it lasts. In the tile, it comes before the rest.
 
@@ -160,7 +170,7 @@ The visual editor keeps the `uix` options as they are.
 | `--feeder-dial-color` | Arc of the dial |
 | `--feeder-bar-color` | Bars of the graph |
 | `--feeder-goal-color` | Goal bar of the daily plan |
-| `--feeder-list-height` | Maximum height of the list of the daily plan, where the card has no fixed height |
+| `--feeder-list-height` | Maximum height of the log of the day, where the card has no fixed height |
 | `--feeder-warning-color`, `--feeder-error-color` | Alerts |
 | `--feature-height`, `--feature-border-radius` | Portions control and feed button |
 
@@ -172,7 +182,8 @@ The visual editor keeps the `uix` options as they are.
 | `ha-card.alert`, `.alert.error`, `.dispensing`, `.unavailable`, `.plain` | The state and appearance |
 | `ha-tile-icon`, `ha-tile-info`, `ha-tile-badge`, `.icon` | Header of the tile, the overview and the daily plan |
 | `.metrics`, `.metric.bowl`, `.metric.eaten`, `.metric.progress`, with `.value` and `.label` | Overview and daily plan |
-| `.goal`, `.track`, `.fill`, `.entries`, `.entry` (`.pending`, `.dispensed`, `.manual`, `.failed`, `.skipped`, `.meal`), with `.time`, `.label` and `.value` | Daily plan |
+| `.goal`, `.track`, `.fill` | Goal bar of the daily plan |
+| `ha-card.has-day`, `.entries`, `.entry` (`.pending`, `.dispensed`, `.manual`, `.failed`, `.skipped`, `.meal`), with `.time`, `.label` and `.value` | Log of the day |
 | `.title`, `.gauge`, `.info`, `.foot`, `.state-line`, `.stepper`, `.amount` | Dial |
 | `.header`, `.reading`, `.chart`, `.bar`, `.axis`, `.row`, `.row.alert` | Graph |
 | `.controls`, `.portions`, `.feed` | Portions and feed button |

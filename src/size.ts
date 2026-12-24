@@ -71,10 +71,7 @@ export const gridOptions = (config: FeederCardConfig): LovelaceGridOptions => {
           ...(has("goal") ? [28] : []),
           ...controlRows,
         ]);
-      const list = (entries: number) =>
-        has("plan", "meals") ? entries * DAY_ENTRY + GAP : 0;
-      height = rest + list(5);
-      minHeight = rest + list(2);
+      height = rest;
       break;
     }
     case "dial": {
@@ -101,6 +98,11 @@ export const gridOptions = (config: FeederCardConfig): LovelaceGridOptions => {
           ...controlRows,
         ]);
       break;
+  }
+  if (has("plan", "meals")) {
+    const list = (entries: number) => entries * DAY_ENTRY + GAP;
+    minHeight = (minHeight ?? height) + list(2);
+    height += list(5);
   }
   const rows = rowsFor(height);
   return {

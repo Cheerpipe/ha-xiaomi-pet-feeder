@@ -159,6 +159,26 @@ describe("card", () => {
     expect(text(card, ".entry.pending .value")).toBe("2 portions");
   });
 
+  it("can add the feedings to the other layouts", async () => {
+    const hass = makeHass({
+      "sensor.gato_registro": [
+        "1",
+        {
+          records: [
+            { time: "2026-12-24T09:00:00+00:00", type: "meal", grams: 4 },
+          ],
+        },
+      ],
+    });
+    for (const layout of ["overview", "dial", "graph"] as const) {
+      const config = { device: DEVICE, layout };
+      expect(find(await mount(config, hass), ".entries")).toBeNull();
+      const card = await mount({ ...config, show_meals: true }, hass);
+      expect(text(card, ".entry.meal .value")).toBe("4 g");
+      expect(find(card, "ha-card.has-day")).toBeTruthy();
+    }
+  });
+
   it("says once that the feeder is unavailable", async () => {
     const hass = makeHass({
       "sensor.gato_estado": ["unavailable"],

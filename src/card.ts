@@ -255,6 +255,7 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
           [layout]: true,
           plain: this._config.appearance === "plain",
           "fixed-height": this._fixedHeight,
+          "has-day": this._shows("plan") || this._shows("meals"),
           alert: Boolean(alert),
           error: alert?.severity === "error",
           dispensing,
@@ -741,12 +742,8 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
     const icon = this._shows("icon");
     const body = html`
       ${layout === "tile" ? nothing : this._renderMetrics(feeder)}
-      ${
-        layout === "day"
-          ? html`${this._renderGoal(feeder)}${this._renderDay(feeder)}`
-          : nothing
-      }
-      ${this._renderControls(feeder)}
+      ${layout === "day" ? this._renderGoal(feeder) : nothing}
+      ${this._renderDay(feeder)} ${this._renderControls(feeder)}
     `;
     if (!icon && !name && !line) {
       return html`<div class="content bare">${body}</div>`;
@@ -979,7 +976,7 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
           </div>
         </div>
         ${line ? html`<p class="state-line">${line}</p>` : nothing}
-        ${this._renderControls(feeder)}
+        ${this._renderDay(feeder)} ${this._renderControls(feeder)}
       </div>
     `;
   }
@@ -1026,7 +1023,8 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
             : nothing
         }
         ${this._shows("graph") ? this._renderChart(reading?.unit ?? "g") : nothing}
-        ${this._renderRows(feeder)} ${this._renderControls(feeder)}
+        ${this._renderRows(feeder)} ${this._renderDay(feeder)}
+        ${this._renderControls(feeder)}
       </div>
     `;
   }
