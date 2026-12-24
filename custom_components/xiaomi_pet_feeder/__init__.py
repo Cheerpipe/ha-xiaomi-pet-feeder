@@ -31,6 +31,7 @@ from .const import (
 )
 from .coordinator import FeederRecordsCoordinator, FeederStatusCoordinator
 from .data import Feeder, XiaomiPetFeederConfigEntry, XiaomiPetFeederData
+from .frontend import async_setup_frontend
 from .push import OfficialEventListener
 from .services import async_setup_services
 
@@ -51,8 +52,9 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the integration services."""
+    """Register the integration services and the dashboard card."""
     async_setup_services(hass)
+    await async_setup_frontend(hass)
     return True
 
 

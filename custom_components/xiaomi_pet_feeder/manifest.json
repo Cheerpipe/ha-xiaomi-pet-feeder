@@ -4,6 +4,7 @@
   "categories": ["pets"],
   "codeowners": ["@Cheerpipe"],
   "config_flow": true,
+  "dependencies": ["frontend", "http"],
   "documentation": "https://github.com/Cheerpipe/ha-xiaomi-pet-feeder",
   "integration_type": "hub",
   "iot_class": "cloud_polling",

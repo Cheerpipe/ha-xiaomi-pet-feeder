@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -95,6 +96,18 @@ class FakeCloud:
         if path == "/miotspec/action":
             return 200, {"code": 0, "result": {"code": 0}}
         return 200, copy.deepcopy(self.responses[self.ROUTES[path]])
+
+
+@pytest.fixture(autouse=True)
+def extra_js(hass: HomeAssistant) -> Generator[list[str]]:
+    """URLs added to every page; stands in for the frontend, which needs its build."""
+    hass.config.components.add("frontend")
+    urls: list[str] = []
+    with patch(
+        "custom_components.xiaomi_pet_feeder.frontend.add_extra_js_url",
+        side_effect=lambda _hass, url: urls.append(url),
+    ):
+        yield urls
 
 
 @pytest.fixture

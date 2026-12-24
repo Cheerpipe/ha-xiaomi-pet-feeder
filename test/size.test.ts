@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import type { FeederCardConfig } from "../src/config";
+import { gridOptions } from "../src/size";
+
+const rows = (config: Partial<FeederCardConfig>) =>
+  gridOptions({ type: "custom:xiaomi-pet-feeder-card", ...config }).rows;
+
+describe("size in a sections view", () => {
+  it("fits what each layout shows", () => {
+    expect(rows({})).toBe(2);
+    expect(rows({ show_portions: false, show_feed: false })).toBe(1);
+    expect(rows({ grid_options: { columns: 6 } })).toBe(3);
+    // Only the controls: they need more than one row with their padding.
+    expect(
+      rows({
+        show_icon: false,
+        show_name: false,
+        show_state: false,
+        show_bowl: false,
+        show_eaten: false,
+      }),
+    ).toBe(2);
+    expect(rows({ layout: "overview" })).toBe(4);
+    expect(rows({ layout: "dial" })).toBe(7);
+    expect(rows({ layout: "graph" })).toBe(6);
+  });
+
+  it("lets a dial shrink", () => {
+    const options = gridOptions({
+      type: "custom:xiaomi-pet-feeder-card",
+      layout: "dial",
+    });
+    expect(options.min_rows).toBeLessThan(options.rows as number);
+  });
+});

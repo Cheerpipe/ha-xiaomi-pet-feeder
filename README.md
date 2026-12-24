@@ -79,7 +79,7 @@ Schedule edits follow the app's rules: at most 35 feedings, at least 5 minutes a
 
 Copy `custom_components/xiaomi_pet_feeder` into your `config/custom_components` folder and restart.
 
-**Requires Home Assistant 2026.10 or newer.**
+**Requires Home Assistant 2026.12 or newer.**
 
 ## Setup
 
@@ -91,6 +91,17 @@ Copy `custom_components/xiaomi_pet_feeder` into your `config/custom_components` 
 4. Select your feeders. Done.
 
 Your password is used once and **never stored**. Home Assistant only keeps the session tokens, and renews them silently when they expire. If renewal fails one day, Home Assistant shows a "re-authenticate" prompt.
+
+## Dashboard card
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-dark.png">
+  <img src="docs/images/card-light.png" alt="The four layouts of the card">
+</picture>
+
+The integration includes a card with four layouts that shows the food in the bowl, the food eaten today and the alerts, and feeds your pet. It's loaded automatically: edit a dashboard, choose **Add card** and search for **Pet feeder**.
+
+It takes a feeder or a set of entities, and everything can be changed in the visual editor, including which elements are shown. It can also be styled with [UIX](https://github.com/Lint-Free-Technology/uix). See the [card's documentation](docs/card.md).
 
 ## How it works, and its limits
 
@@ -147,6 +158,14 @@ The tests replay real responses captured from a feeder (anonymized), covering:
 - the services
 - the config, reauth and options flows
 - the real-time updates from the official integration's entities
+
+The dashboard card is in `src/`, and the integration serves its built bundle from `custom_components/xiaomi_pet_feeder/www`. Build it and include it in the commit after changing the card:
+
+```bash
+npm ci
+npm run typecheck && npm run lint && npm test
+npm run build
+```
 
 ## Credits
 

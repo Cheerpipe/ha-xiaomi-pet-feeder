@@ -1,0 +1,10 @@
+custom_components/
+tests/
+docs/
+package-lock.json
+.venv/
+.pytest_cache/
+.ruff_cache/
+.claude/
+README.md
+README.es.md

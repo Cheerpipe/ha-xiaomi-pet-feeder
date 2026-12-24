@@ -79,7 +79,7 @@ Los cambios al programa siguen las reglas de la app: como máximo 35 comidas, co
 
 Copia `custom_components/xiaomi_pet_feeder` en tu carpeta `config/custom_components` y reinicia.
 
-**Requiere Home Assistant 2026.10 o superior.**
+**Requiere Home Assistant 2026.12 o superior.**
 
 ## Configuración
 
@@ -91,6 +91,17 @@ Copia `custom_components/xiaomi_pet_feeder` en tu carpeta `config/custom_compone
 4. Selecciona tus comederos y listo.
 
 La contraseña se usa una sola vez y **no se guarda**. Home Assistant solo conserva los tokens de sesión y los renueva solo cuando caducan. Si un día no puede renovarlos, verás un aviso para volver a iniciar sesión.
+
+## Card para el dashboard
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-dark.png">
+  <img src="docs/images/card-light.png" alt="Los cuatro diseños de la card">
+</picture>
+
+La integración incluye una card con cuatro diseños que muestra la comida en el cuenco, la comida consumida hoy y las alertas, y permite alimentar a tu mascota. Se carga sola: edita un dashboard, elige **Añadir tarjeta** y busca **Comedero de mascotas**.
+
+Acepta un comedero o un conjunto de entidades, y todo se cambia en el editor visual, incluidos los elementos que se muestran. También se puede personalizar con [UIX](https://github.com/Lint-Free-Technology/uix). Más detalles en la [documentación de la card](docs/card.es.md).
 
 ## Cómo funciona y sus límites
 

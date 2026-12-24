@@ -42,3 +42,7 @@ ATTR_DATE: Final = "date"
 ATTR_DAYS: Final = "days"
 
 EVENT_MEAL: Final = "meal"
+
+# The dashboard card, served by the integration and added to every page.
+CARD_URL: Final = f"/{DOMAIN}"
+CARD_FILE: Final = "xiaomi-pet-feeder-card.js"
