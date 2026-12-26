@@ -15,7 +15,6 @@ import {
   mdiTextShort,
 } from "@mdi/js";
 import {
-  APPEARANCES,
   DIAL_VALUES,
   DOMAIN,
   elementsOf,
@@ -37,12 +36,20 @@ import {
   mainEntity,
   resolveEntities,
 } from "./entities";
+import {
+  action,
+  appearanceField,
+  commonLabel,
+  nativeImage,
+  NUMERIC_DOMAINS,
+  sourceField,
+  withoutEmpty,
+  type Source,
+} from "./editor-shared";
 import type { FormSchema } from "./ha/form";
 import type { HomeAssistant } from "./ha/types";
 import { layoutImage } from "./layout-images";
 import { localize, type TranslationKey } from "./localize/localize";
-
-export type Source = "device" | "entities";
 
 export interface FormData extends FeederCardConfig {
   source: Source;
@@ -74,18 +81,6 @@ export const toForm = (
     ...(entity ? { entity, icon_entity: entities.bowl ?? entity } : {}),
   };
 };
-
-/** Undefined, empty texts and empty lists: what clearing a field leaves. */
-const isEmpty = (value: unknown): boolean =>
-  value === undefined ||
-  value === null ||
-  value === "" ||
-  (Array.isArray(value) && !value.length);
-
-const withoutEmpty = <T extends object>(value: T): T =>
-  Object.fromEntries(
-    Object.entries(value).filter(([, item]) => !isEmpty(item)),
-  ) as T;
 
 /** Moves the card between its device and its entities, keeping the feeder. */
 const changeSource = (
@@ -183,8 +178,6 @@ export const fromForm = (
 
 // ---------------------------------------------------------- Schema
 
-const NUMERIC_DOMAINS = ["sensor", "number", "input_number"];
-
 const ENTITY_SELECTORS: [Role | "problems", object][] = [
   ["status", { filter: { domain: ["sensor", "binary_sensor"] } }],
   ["bowl", { filter: { domain: NUMERIC_DOMAINS } }],
@@ -210,28 +203,10 @@ const ENTITY_SELECTORS: [Role | "problems", object][] = [
   ["problems", { multiple: true, filter: { domain: "binary_sensor" } }],
 ];
 
-const ACTION_CONTEXT = { entity_id: "entity", area_id: "area" };
-
-const action = (name: string, default_action: string): FormSchema => ({
-  name,
-  selector: { ui_action: { default_action } },
-  context: ACTION_CONTEXT,
-});
-
-const nativeImage = (name: string) => ({
-  src: `/static/images/form/${name}.svg`,
-  src_dark: `/static/images/form/${name}_dark.svg`,
-});
-
 const CONTROL_IMAGES = {
   buttons: "feature_style_buttons",
   select: "feature_style_segments",
   slider: "feature_style_slider",
-};
-
-const APPEARANCE_IMAGES = {
-  card: "markdown_card",
-  plain: "markdown_text_only",
 };
 
 export const formSchema = (
@@ -269,18 +244,7 @@ export const formSchema = (
   ];
 
   return [
-    {
-      name: "source",
-      required: true,
-      selector: {
-        button_toggle: {
-          options: (["device", "entities"] as const).map((value) => ({
-            value,
-            label: text(`editor.source.${value}`),
-          })),
-        },
-      },
-    },
+    sourceField(hass),
     sourceOf(config) === "device"
       ? {
           name: "device",
@@ -386,20 +350,7 @@ export const formSchema = (
             },
           ],
         },
-        {
-          name: "appearance",
-          required: true,
-          selector: {
-            select: {
-              mode: "box",
-              options: APPEARANCES.map((value) => ({
-                value,
-                label: text(`editor.appearance.${value}`),
-                image: nativeImage(APPEARANCE_IMAGES[value]),
-              })),
-            },
-          },
-        },
+        appearanceField(hass),
       ],
     },
     ...(controls.length
@@ -442,21 +393,6 @@ export const formSchema = (
   ];
 };
 
-/** Texts of the native editors, so both read the same in every language. */
-const NATIVE_LABELS: Record<string, string> = {
-  name: "generic.name",
-  icon: "generic.icon",
-  color: "tile.color",
-  content: "generic.content",
-  interactions: "generic.interactions",
-  tap_action: "generic.tap_action",
-  hold_action: "generic.hold_action",
-  double_tap_action: "generic.double_tap_action",
-  icon_tap_action: "tile.icon_tap_action",
-  icon_hold_action: "tile.icon_hold_action",
-  icon_double_tap_action: "tile.icon_double_tap_action",
-};
-
 const isEntityField = (path: string[] | undefined) =>
   path?.includes("entities") ?? false;
 
@@ -469,10 +405,7 @@ export const fieldLabel = (
   if (isEntityField(path)) {
     return localize(hass, `editor.entities.${name}` as TranslationKey);
   }
-  const native = NATIVE_LABELS[name];
-  return native
-    ? hass.localize(`ui.panel.lovelace.editor.card.${native}`)
-    : localize(hass, `editor.${name}` as TranslationKey);
+  return commonLabel(hass, name);
 };
 
 const ENTITY_HELPERS = new Set(["goal", "next", "log", "plan", "problems"]);

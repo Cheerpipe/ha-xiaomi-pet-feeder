@@ -80,6 +80,12 @@ export interface FeederCardConfig extends LovelaceCardConfig, ShowOptions {
   icon_double_tap_action?: ActionConfig;
 }
 
+/** The options that say where the data comes from. */
+export type SourceConfig = Pick<
+  FeederCardConfig,
+  "device" | "entities" | "goal_entity"
+> & { type?: string };
+
 /** Elements each layout can show, and whether it does by default. */
 const LAYOUT_ELEMENTS: Record<Layout, Partial<Record<Element, boolean>>> = {
   tile: {

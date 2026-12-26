@@ -93,6 +93,38 @@ export const en = {
   "editor.portions_control.select": "Segments",
   "editor.portions_control.slider": "Slider",
   "editor.action_name": "Text of the button",
+  "stats.card_name": "Pet feeder statistics",
+  "stats.card_description":
+    "What your pet ate each day, with the average, the goal and the state of the feeder.",
+  "stats.so_far": "{day}, so far",
+  "stats.so_far_short": "so far",
+  "stats.no_data": "No data",
+  "stats.days": "{days} days",
+  "stats.chart": "Food eaten each day",
+  "stats.average": "Average",
+  "stats.average_of": "{days}-day average",
+  "stats.highest": "Highest",
+  "stats.lowest": "Lowest",
+  "stats.last_meal": "Last meal",
+  "stats.dispensed": "Dispensed today",
+  "stats.desiccant": "Desiccant",
+  "editor.days": "Days to show",
+  "editor.element.total": "Food of the chosen day",
+  "editor.days_control": "Change the days in the card",
+  "editor.days_control_helper":
+    "Without it, the card always shows the days chosen here",
+  "editor.element.chart": "Graph of each day",
+  "editor.element.average": "Average",
+  "editor.element.highest": "Highest day",
+  "editor.element.lowest": "Lowest day",
+  "editor.element.last_meal": "Last time it ate",
+  "editor.element.dispensed": "Food dispensed today",
+  "editor.element.desiccant": "Desiccant",
+  "editor.entities.eaten_helper":
+    "A sensor with statistics, to have the days before today",
+  "editor.entities.log_stats_helper": "Optional, for the last time it ate",
+  "editor.entities.dispensed": "Food dispensed today",
+  "editor.entities.desiccant": "Desiccant",
 };
 
 export type TranslationKey = keyof typeof en;

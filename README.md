@@ -17,7 +17,7 @@ It turns out the Mi Home app doesn't read those values from the standard MIoT pr
 ## What you get
 
 **Sensors**
-- **Food eaten today**, in grams. Computed by Xiaomi's cloud, the same number you see in the app.
+- **Food eaten today**, in grams. Computed by Xiaomi's cloud, the same number you see in the app. Its attributes have the last 30 days.
 - **Food left in the bowl**: live bowl weight in grams.
 - **Feeding schedule progress**, as a percentage: how far the feeder is in today's schedule.
 - **Food goal today**: the food scheduled for today, without the feedings you skipped (about 10 g per portion).
@@ -107,11 +107,18 @@ The integration includes a card with five layouts that shows the food in the bow
 
 It takes a feeder or a set of entities, and everything can be changed in the visual editor, including which elements are shown. It can also be styled with [UIX](https://github.com/Lint-Free-Technology/uix). See the [card's documentation](docs/card.md).
 
+A second card, **Pet feeder statistics**, shows what your pet ate each day, up to 30 days, with the average and the state of the feeder. See [its documentation](docs/stats-card.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/stats-card-dark.png">
+  <img src="docs/images/stats-card-light.png" alt="The statistics card with 7, 3 and 30 days">
+</picture>
+
 ## How it works, and its limits
 
 - **It's cloud based, and it polls.**
   - Device status (bowl weight, alerts, settings) is read every **30 seconds**.
-  - "Food eaten today" and the feeding log are read every **5 minutes**.
+  - "Food eaten today" and the feeding log are read every **5 minutes**. The past days are read every hour.
   - The desiccant is read every 6 hours.
   - You can change the first two intervals under the integration's **Configure** button.
 - **No real-time push of its own.** Xiaomi only offers push to its own official integration. On its own, this integration can therefore show events (meal, dispense) a few minutes after they happen. If you also have the official integration, see [Real-time updates](#real-time-updates-optional). Anything you trigger from Home Assistant is refreshed right away.
@@ -163,7 +170,7 @@ The tests replay real responses captured from a feeder (anonymized), covering:
 - the config, reauth and options flows
 - the real-time updates from the official integration's entities
 
-The dashboard card is in `src/`, with a file for each layout in `src/layouts/` and their shared parts in `src/pieces/`. The integration serves its built bundle from `custom_components/xiaomi_pet_feeder/www`. Build it and include it in the commit after changing the card:
+The dashboard cards are in `src/`: a file for each layout in `src/layouts/`, the statistics card in `src/stats/` and their shared parts in `src/pieces/`. The integration serves its built bundle from `custom_components/xiaomi_pet_feeder/www`. Build it and include it in the commit after changing the card:
 
 ```bash
 npm ci

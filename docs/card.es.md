@@ -9,6 +9,8 @@
 
 La integración trae su propia card para el dashboard. Está hecha con los mismos elementos que las cards de Home Assistant (tile, termostato y sensor), así que sigue tu tema y funciona en cualquier vista, o dentro de un popup como [More-Info Popup Card](https://github.com/Cheerpipe/ha-more-info-popup-card).
 
+Para ver lo que comió tu mascota otros días, también hay una [card de estadísticas](stats-card.es.md).
+
 No hay que instalar nada ni agregar un recurso: la integración sirve la card y la carga. Si no aparece justo después de actualizar, recarga la página.
 
 **Requiere Home Assistant 2026.12 o posterior.**

@@ -2,8 +2,7 @@
 import { mdiExclamationThick } from "@mdi/js";
 import { css, html, nothing, type TemplateResult } from "lit";
 import type { FeederCardConfig } from "../config";
-import { mainEntity, resolveEntities } from "../entities";
-import { stateOf } from "../feeder";
+import { stateOf, type Feeder } from "../feeder";
 import {
   actionHandler,
   hasAction,
@@ -16,16 +15,28 @@ import { shows, type View } from "../view";
 
 type ActionEvent = CustomEvent<{ action: Gesture }>;
 
+/** What the taps need of a card. */
+interface Tappable {
+  host: HTMLElement;
+  config: Pick<
+    FeederCardConfig,
+    "tap_action" | "hold_action" | "double_tap_action"
+  >;
+  feeder: Pick<Feeder, "main" | "name">;
+}
+
 const run = (
-  { host, hass, config }: View,
+  { host, feeder }: Tappable,
   ev: ActionEvent,
   actions: ActionsConfig,
-) => {
-  const entity = mainEntity(resolveEntities(hass, config));
-  runAction(host, { entity, ...actions }, ev.detail.action);
-};
+) =>
+  runAction(
+    host,
+    { entity: feeder.main.entity_id, ...actions },
+    ev.detail.action,
+  );
 
-const cardAction = (view: View) => (ev: ActionEvent) => {
+const cardAction = (view: Tappable) => (ev: ActionEvent) => {
   const { tap_action, hold_action, double_tap_action } = view.config;
   run(view, ev, { tap_action, hold_action, double_tap_action });
 };
@@ -45,20 +56,20 @@ const iconAction = (view: View) => (ev: ActionEvent) => {
   });
 };
 
-const isInteractive = (config: FeederCardConfig): boolean => {
+const isInteractive = (config: Tappable["config"]): boolean => {
   const { tap_action, hold_action, double_tap_action } = config;
   return (
     !tap_action || [tap_action, hold_action, double_tap_action].some(hasAction)
   );
 };
 
-const gestures = ({ hold_action, double_tap_action }: FeederCardConfig) => ({
+const gestures = ({ hold_action, double_tap_action }: Tappable["config"]) => ({
   hasHold: hasAction(hold_action),
   hasDoubleClick: hasAction(double_tap_action),
 });
 
 /** Takes the taps in the layouts without the frame of the tile. */
-export const renderBackground = (view: View) => {
+export const renderBackground = (view: Tappable) => {
   const { config, feeder } = view;
   if (!isInteractive(config)) return nothing;
   return html`

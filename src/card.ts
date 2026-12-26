@@ -15,6 +15,7 @@ import { HoursReader } from "./consumption";
 import { Dispenser } from "./dispenser";
 import { entityIds, findFeeder, resolveEntities } from "./entities";
 import { readFeeder, stateOf } from "./feeder";
+import { hassChanged, loadForm, missingText } from "./ha/card";
 import { computeCssColor } from "./ha/format";
 import type {
   HomeAssistant,
@@ -22,41 +23,8 @@ import type {
   LovelaceGridOptions,
 } from "./ha/types";
 import { LAYOUT } from "./layouts";
-import { localize } from "./localize/localize";
 import { gridOptions, isTall, naturalHeight } from "./size";
 import { cardStyles } from "./styles";
-
-const HASS_KEYS = [
-  "entities",
-  "devices",
-  "locale",
-  "localize",
-  "formatEntityState",
-  "formatEntityStateToParts",
-  "formatEntityName",
-] as const;
-
-/** The editor is an `ha-form`, which Home Assistant loads with its editors. */
-const loadForm = async (): Promise<void> => {
-  if (customElements.get("ha-form")) return;
-  await window.loadCardHelpers?.();
-  const tile = customElements.get("hui-tile-card") as
-    { getConfigElement?: () => Promise<unknown> } | undefined;
-  await tile?.getConfigElement?.();
-};
-
-/** Why there is nothing to draw. */
-const missingText = (hass: HomeAssistant, config: FeederCardConfig): string => {
-  if (hass.config.state === "NOT_RUNNING") {
-    return hass.localize("ui.panel.lovelace.warning.starting");
-  }
-  if (entityIds(resolveEntities(hass, config)).length) {
-    return hass.localize("ui.card.common.entity_not_found");
-  }
-  return config.device && !hass.devices[config.device]
-    ? localize(hass, "card.device_not_found")
-    : localize(hass, "card.no_feeder");
-};
 
 export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
   static override styles = cardStyles;
@@ -141,11 +109,10 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
     const previous = changed.get("hass") as HomeAssistant | undefined;
     const { hass, _config: config } = this;
     if (!previous || !hass || !config) return true;
-    return (
-      HASS_KEYS.some((key) => previous[key] !== hass[key]) ||
-      entityIds(resolveEntities(hass, config)).some(
-        (id) => previous.states[id] !== hass.states[id],
-      )
+    return hassChanged(
+      previous,
+      hass,
+      entityIds(resolveEntities(hass, config)),
     );
   }
 
@@ -162,7 +129,10 @@ export class XiaomiPetFeederCard extends LitElement implements LovelaceCard {
     if (!hass || !config) return nothing;
     const feeder = readFeeder(hass, config);
     if (!feeder) {
-      return html`<hui-warning>${missingText(hass, config)}</hui-warning>`;
+      const ids = entityIds(resolveEntities(hass, config));
+      return html`
+        <hui-warning>${missingText(hass, config.device, ids)}</hui-warning>
+      `;
     }
     const { alert, dispensing, unavailable, entities } = feeder;
     const layout = layoutOf(config);

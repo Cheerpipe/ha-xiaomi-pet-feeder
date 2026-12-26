@@ -2,14 +2,14 @@
 import {
   DOMAIN,
   ROLES,
-  type FeederCardConfig,
   type FeederEntities,
   type Role,
+  type SourceConfig,
 } from "./config";
 import type { HassEntity, HomeAssistant } from "./ha/types";
 
 /** The integration's entity for each role, as `domain.translation_key`. */
-const INTEGRATION_ENTITIES: Record<Role, string> = {
+export const INTEGRATION_ENTITIES: Record<Role, string> = {
   status: "sensor.status",
   bowl: "sensor.bowl_food",
   eaten: "sensor.eaten_today",
@@ -25,13 +25,14 @@ const INTEGRATION_ENTITIES: Record<Role, string> = {
 export const computeDomain = (entityId: string): string =>
   entityId.substring(0, entityId.indexOf("."));
 
-type Registries = Pick<HomeAssistant, "entities" | "devices">;
+export type Registries = Pick<HomeAssistant, "entities" | "devices">;
 
-/** The entities of a feeder, whatever they were renamed to. */
-export const deviceEntities = (
+/** The entities of a feeder by their key, whatever they were renamed to. */
+export const findEntities = <R extends string>(
   hass: Registries,
   deviceId: string,
-): FeederEntities => {
+  keys: Record<R, string>,
+): Partial<Record<R, string>> => {
   const found = new Map<string, string>();
   for (const entry of Object.values(hass.entities)) {
     if (entry?.device_id === deviceId && entry.platform === DOMAIN) {
@@ -39,13 +40,18 @@ export const deviceEntities = (
       found.set(`${domain}.${entry.translation_key}`, entry.entity_id);
     }
   }
-  const entities: FeederEntities = {};
-  for (const role of ROLES) {
-    const entityId = found.get(INTEGRATION_ENTITIES[role]);
+  const entities: Partial<Record<R, string>> = {};
+  for (const role of Object.keys(keys) as R[]) {
+    const entityId = found.get(keys[role]);
     if (entityId) entities[role] = entityId;
   }
   return entities;
 };
+
+export const deviceEntities = (
+  hass: Registries,
+  deviceId: string,
+): FeederEntities => findEntities(hass, deviceId, INTEGRATION_ENTITIES);
 
 /** The first feeder of the integration, to start a new card with. */
 export const findFeeder = (hass: Registries): string | undefined =>
@@ -69,7 +75,7 @@ export const feederOf = (
 
 export const resolveEntities = (
   hass: Registries,
-  config: FeederCardConfig,
+  config: SourceConfig,
 ): FeederEntities => {
   if (!config.device) return config.entities ?? {};
   const entities = deviceEntities(hass, config.device);

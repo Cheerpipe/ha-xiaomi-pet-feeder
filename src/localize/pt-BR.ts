@@ -34,4 +34,7 @@ export const ptBR: Record<TranslationKey, string> = {
   "editor.controls": "Controles",
   "editor.portions_control": "Controle das porções",
   "editor.portions_control.slider": "Controle deslizante",
+  "stats.card_name": "Estatísticas do alimentador",
+  "stats.card_description":
+    "O que seu animal comeu em cada dia, com a média, a meta e o estado do alimentador.",
 };

@@ -1,8 +1,8 @@
 /** What the feeder is doing, read from its entities. */
-import type { FeederCardConfig, FeederEntities } from "./config";
+import type { FeederEntities, SourceConfig } from "./config";
 import { isUsable, mainEntity, resolveEntities } from "./entities";
 import { formatTime, fromWallClock } from "./ha/format";
-import type { HassEntity, HomeAssistant } from "./ha/types";
+import type { EntityName, HassEntity, HomeAssistant } from "./ha/types";
 
 export const GRAMS_PER_PORTION = 10;
 
@@ -175,10 +175,11 @@ export interface Feeder {
 /** Undefined if there is no entity to read. */
 export const readFeeder = (
   hass: HomeAssistant,
-  config: FeederCardConfig,
+  config: SourceConfig & { name?: EntityName },
+  entities: FeederEntities = resolveEntities(hass, config),
+  mainId = mainEntity(entities),
 ): Feeder | undefined => {
-  const entities = resolveEntities(hass, config);
-  const main = stateOf(hass, mainEntity(entities));
+  const main = stateOf(hass, mainId);
   if (!main) return undefined;
   const alert = findAlert(hass, entities);
   const dispensing = !alert && isDispensing(hass, entities);

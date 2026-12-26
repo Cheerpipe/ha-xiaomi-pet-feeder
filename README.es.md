@@ -17,7 +17,7 @@ Resulta que la app Mi Home no lee esos datos de las propiedades MIoT estándar, 
 ## Qué incluye
 
 **Sensores**
-- **Comida consumida hoy**, en gramos. La calcula la nube de Xiaomi y es el mismo número de la app.
+- **Comida consumida hoy**, en gramos. La calcula la nube de Xiaomi y es el mismo número de la app. Sus atributos tienen los últimos 30 días.
 - **Comida que queda en el cuenco**: el peso del cuenco en vivo.
 - **Progreso del programa de alimentación**, en %: cuánto lleva el comedero del programa de hoy.
 - **Meta de comida de hoy**: la comida programada para hoy, sin las comidas que omitiste (unos 10 g por porción).
@@ -107,11 +107,18 @@ La integración incluye una card con cinco diseños que muestra la comida en el 
 
 Acepta un comedero o un conjunto de entidades, y todo se cambia en el editor visual, incluidos los elementos que se muestran. También se puede personalizar con [UIX](https://github.com/Lint-Free-Technology/uix). Más detalles en la [documentación de la card](docs/card.es.md).
 
+Una segunda card, **Estadísticas del comedero**, muestra lo que comió tu mascota cada día, hasta 30 días, con el promedio y el estado del comedero. Más detalles en [su documentación](docs/stats-card.es.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/stats-card-dark.png">
+  <img src="docs/images/stats-card-light.png" alt="La card de estadísticas con 7, 3 y 30 días">
+</picture>
+
 ## Cómo funciona y sus límites
 
 - **Funciona por la nube y consulta periódicamente (polling).**
   - El estado del comedero (peso del cuenco, alertas, ajustes) se lee cada **30 segundos**.
-  - "Comida consumida hoy" y el registro, cada **5 minutos**.
+  - "Comida consumida hoy" y el registro, cada **5 minutos**. Los días pasados, cada hora.
   - El desecante, cada 6 horas.
   - Los dos primeros intervalos se cambian en el botón **Configurar** de la integración.
 - **No tiene push en tiempo real propio.** Xiaomi solo ofrece push a su integración oficial. Por sí sola, esta integración puede mostrar los eventos (comió, dispensó) unos minutos después. Si también tienes la integración oficial, mira [Actualizaciones en tiempo real](#actualizaciones-en-tiempo-real-opcional). Lo que hagas desde Home Assistant se refresca al instante.

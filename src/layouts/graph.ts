@@ -1,35 +1,32 @@
 /** What the pet ate in each hour, with the header of the sensor card. */
 import { css, html, nothing } from "lit";
-import { classMap } from "lit/directives/class-map.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { stateOf } from "../feeder";
 import { formatHour } from "../ha/format";
-import type { HassEntity } from "../ha/types";
 import { renderControls } from "../pieces/controls";
 import { renderBackground, renderIcon } from "../pieces/header";
 import { renderLog } from "../pieces/log";
+import {
+  HEADER,
+  READING,
+  renderSensorHeader,
+  renderSensorRows,
+  ROW,
+  type SensorRow,
+} from "../pieces/sensor";
 import { bowlIcon, goalOf, reading, stateParts } from "../readings";
 import { PADDING, stack } from "../rows";
-import { moreInfo, shows, text, type View } from "../view";
+import { shows, text, type View } from "../view";
 import { rect, SOFT, STRONG } from "./preview";
 import type { LayoutDefinition } from "./types";
 
-const HEADER = 40;
-const READING = 40;
 const CHART = 110;
-const ROW = 24;
 
-const renderHeader = (view: View) => {
-  const icon = shows(view, "icon");
-  const name = shows(view, "name");
-  if (!icon && !name) return nothing;
-  return html`
-    <div class="header">
-      ${name ? html`<span class="name">${view.feeder.name}</span>` : nothing}
-      ${icon ? renderIcon(view) : nothing}
-    </div>
-  `;
-};
+const renderHeader = (view: View) =>
+  renderSensorHeader(
+    shows(view, "name") ? view.feeder.name : undefined,
+    shows(view, "icon") ? renderIcon(view) : undefined,
+  );
 
 /** "31 g eaten today", or "31 of 40 g eaten today", with a big number. */
 const renderReading = (
@@ -82,16 +79,8 @@ const renderChart = (view: View, unit: string) => {
   `;
 };
 
-interface Row {
-  stateObj: HassEntity;
-  label: string;
-  text: string;
-  icon?: string;
-  alert?: boolean;
-}
-
 /** What needs attention or, if nothing does, what comes next. */
-const statusRow = (view: View): Row | undefined => {
+const statusRow = (view: View): SensorRow | undefined => {
   const { hass, feeder } = view;
   const { entities, notice, next, alert } = feeder;
   const nextObj = stateOf(hass, entities.next);
@@ -123,28 +112,8 @@ const renderRows = (view: View) => {
     },
     progress && { ...progress, label: text(view, "label.progress") },
     statusRow(view),
-  ].filter((row): row is Row => Boolean(row));
-  if (!rows.length) return nothing;
-  return html`
-    <div class="rows">
-      ${rows.map(
-        (row) => html`
-          <button
-            type="button"
-            class=${classMap({ row: true, alert: Boolean(row.alert) })}
-            @click=${moreInfo(view, row.stateObj.entity_id)}
-          >
-            <ha-state-icon
-              .icon=${row.icon}
-              .stateObj=${row.stateObj}
-            ></ha-state-icon>
-            <span class="label">${row.label}</span>
-            <span class="value">${row.text}</span>
-          </button>
-        `,
-      )}
-    </div>
-  `;
+  ].filter((row): row is SensorRow => Boolean(row));
+  return renderSensorRows(view, rows);
 };
 
 export const graph: LayoutDefinition = {
@@ -184,43 +153,6 @@ export const graph: LayoutDefinition = {
       /* The log shares the height with the graph. */
       .graph.fixed-height .entries {
         flex-basis: 140px;
-      }
-      .header {
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 0 4px;
-        font-size: var(--ha-font-size-l);
-        line-height: 24px;
-        font-weight: var(--ha-font-weight-medium);
-        color: var(--secondary-text-color);
-      }
-      .header .name {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .header .icon {
-        margin-inline-start: auto;
-        color: var(--tile-color);
-      }
-      .alert .header .icon {
-        color: var(--feeder-alert-color);
-      }
-      .reading {
-        flex: none;
-        padding: 0 4px;
-        font-size: var(--ha-font-size-3xl);
-        line-height: 32px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .reading .unit {
-        font-size: var(--ha-font-size-l);
-        color: var(--secondary-text-color);
       }
       .chart {
         flex: 1 1 110px;
@@ -264,36 +196,6 @@ export const graph: LayoutDefinition = {
       .bars,
       .axis {
         direction: ltr;
-      }
-      .rows {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-      .row {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        width: 100%;
-        min-height: 24px;
-        padding: 0 4px;
-        font-size: var(--ha-font-size-m);
-        line-height: 20px;
-        text-align: start;
-      }
-      .row ha-state-icon {
-        color: var(--state-icon-color);
-        --mdc-icon-size: 22px;
-      }
-      .row.alert ha-state-icon {
-        color: var(--feeder-alert-color);
-      }
-      .row .label {
-        flex: 1;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
       }
       @container (max-width: 240px) {
         .axis span:nth-child(even) {
