@@ -22,6 +22,10 @@ DEFAULT_STATUS_INTERVAL: Final = 30
 DEFAULT_RECORDS_INTERVAL: Final = 300
 DEFAULT_OFFICIAL_PUSH: Final = True
 CONSUMABLES_INTERVAL: Final = timedelta(hours=6)
+# Finished days only change while the feeder uploads their last meals.
+DAYS_INTERVAL: Final = timedelta(hours=1)
+# Days of the "days" attribute, today included.
+HISTORY_DAYS: Final = 30
 
 SERVER_NAMES: Final = {
     "cn": "China (cn)",

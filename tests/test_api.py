@@ -178,3 +178,33 @@ async def test_feeder_api_parsing() -> None:
     assert offsets == [-10800, -7200]
     assert len(records) == 4  # duplicates from the second query are merged
     assert [r.ts for r in records] == sorted(r.ts for r in records)
+
+
+async def test_eaten_by_day() -> None:
+    """A day with only the food left in the bowl is a day without meals."""
+    asked: list[tuple[int, int]] = []
+
+    class Client:
+        async def request(self, _path: str, data: dict) -> object:
+            asked.append((data["startTime"], data["endTime"]))
+            if len(asked) > 1:
+                return None
+            return {
+                "dailyEatFoodRecords": [
+                    {"date": "2026-12-05", "param": "40"},
+                    {"date": "2026-12-08", "param": "44"},
+                    {"date": "2026-12-20", "param": "99"},
+                ],
+                "dailyRestFoodRecords": [
+                    {"date": "2026-12-05", "param": "0"},
+                    {"date": "2026-12-06", "param": "0"},
+                ],
+            }
+
+    api = FeederApi(Client(), DID, OWNER)  # type: ignore[arg-type]
+    days = await api.eaten_by_day(-10800, dt.date(2026, 12, 5), dt.date(2026, 12, 13))
+    # The 7th is unknown, and the 20th wasn't asked for.
+    assert days == {dt.date(2026, 12, 5): 40, dt.date(2026, 12, 6): 0, dt.date(2026, 12, 8): 44}
+    # A week at a time, each day once.
+    assert [(end - start) // 86400 + 1 for start, end in asked] == [7, 2]
+    assert asked[1][0] == asked[0][1] + 1

@@ -366,6 +366,26 @@ class FeederApi:
             },
         }
 
+    async def eaten_by_day(
+        self, tz_offset: int, start: dt.date, end: dt.date
+    ) -> dict[dt.date, int]:
+        """Grams eaten each day; days the cloud knows nothing about are left out.
+
+        The cloud omits the food of a day without meals, but not what was left in
+        the bowl: with only the latter, the pet ate nothing.
+        """
+        days: dict[dt.date, int] = {}
+        while start <= end:
+            # A week at a time, like the app's own chart.
+            week = await self.daily(tz_offset, start, min(start + dt.timedelta(days=6), end))
+            totals = dict.fromkeys(week["left_in_bowl_grams"], 0) | week["eaten_grams"]
+            for text, grams in totals.items():
+                day = dt.date.fromisoformat(text)
+                if start <= day <= end:
+                    days[day] = grams
+            start += dt.timedelta(days=7)
+        return days
+
     async def desiccant(self, home_id: int, home_owner: int) -> Desiccant | None:
         """Desiccant state from the consumables API (MIoT 6.1/6.2 always read 0)."""
         result = await self.client.request(

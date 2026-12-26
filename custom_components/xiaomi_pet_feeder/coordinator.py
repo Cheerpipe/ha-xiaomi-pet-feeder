@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -13,14 +13,24 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import Desiccant, FeederApi, FeederStatus, FeedRecord, XiaomiAuthError, XiaomiError
+from .api import (
+    Desiccant,
+    FeederApi,
+    FeederStatus,
+    FeedRecord,
+    XiaomiAuthError,
+    XiaomiError,
+    device_now,
+)
 from .const import (
     CONF_RECORDS_INTERVAL,
     CONF_STATUS_INTERVAL,
     CONSUMABLES_INTERVAL,
+    DAYS_INTERVAL,
     DEFAULT_RECORDS_INTERVAL,
     DEFAULT_STATUS_INTERVAL,
     DOMAIN,
+    HISTORY_DAYS,
 )
 
 if TYPE_CHECKING:
@@ -37,6 +47,8 @@ class FeederRecords:
     today: list[FeedRecord]
     new: list[FeedRecord] = field(default_factory=list)
     desiccant: Desiccant | None = None
+    # Grams eaten each day, oldest first and up to today; None if unknown.
+    days: dict[date, int | None] = field(default_factory=dict)
 
 
 class FeederStatusCoordinator(DataUpdateCoordinator[FeederStatus]):
@@ -90,7 +102,7 @@ class FeederStatusCoordinator(DataUpdateCoordinator[FeederStatus]):
 
 
 class FeederRecordsCoordinator(DataUpdateCoordinator[FeederRecords]):
-    """Polls the eco service: food eaten today, today's log and the desiccant."""
+    """Polls the eco service: food eaten each day, today's log and the desiccant."""
 
     config_entry: XiaomiPetFeederConfigEntry
 
@@ -119,6 +131,9 @@ class FeederRecordsCoordinator(DataUpdateCoordinator[FeederRecords]):
         self._seen: set[tuple[int, str]] | None = None
         self._desiccant: Desiccant | None = None
         self._desiccant_at: datetime | None = None
+        self._finished_days: dict[date, int] = {}
+        self._days_at: datetime | None = None
+        self._days_until: date | None = None
         self._pending: list[CALLBACK_TYPE] = []
 
     @callback
@@ -158,6 +173,7 @@ class FeederRecordsCoordinator(DataUpdateCoordinator[FeederRecords]):
         try:
             eaten = await self.api.eaten_today(self.tz_offset)
             today = await self.api.records_today(self.tz_offset, self.dst)
+            days = await self._update_days(eaten)
             await self._update_desiccant()
         except XiaomiAuthError as err:
             raise ConfigEntryAuthFailed(
@@ -178,7 +194,45 @@ class FeederRecordsCoordinator(DataUpdateCoordinator[FeederRecords]):
             new = [r for r in today if r.key not in self._seen]
             # Keep yesterday's keys too so a late upload around midnight is not lost.
             self._seen = (self._seen | keys) if len(self._seen) < 2000 else keys
-        return FeederRecords(eaten_today=eaten, today=today, new=new, desiccant=self._desiccant)
+        return FeederRecords(
+            eaten_today=eaten, today=today, new=new, desiccant=self._desiccant, days=days
+        )
+
+    async def _update_days(self, eaten_today: int) -> dict[date, int | None]:
+        """Read the finished days now and then; today is the live value."""
+        today = device_now(self.tz_offset).date()
+        oldest = today - timedelta(days=HISTORY_DAYS - 1)
+        now = dt_util.utcnow()
+        if (
+            self._days_at is None
+            or self._days_until != today
+            or now - self._days_at >= DAYS_INTERVAL
+        ):
+            # All of them once, and then the last week.
+            start = (
+                max(oldest, self._days_until - timedelta(days=6)) if self._days_until else oldest
+            )
+            try:
+                read = await self.api.eaten_by_day(self.tz_offset, start, today - timedelta(days=1))
+            except XiaomiAuthError:
+                raise
+            except XiaomiError as err:
+                # Not fatal: a day that wasn't read is unknown until the next cycle.
+                _LOGGER.debug("Could not read the food eaten each day: %s", err)
+            else:
+                self._finished_days = {
+                    day: grams
+                    for day, grams in (self._finished_days | read).items()
+                    if day >= oldest
+                }
+                self._days_at = now
+                self._days_until = today
+        days: dict[date, int | None] = {
+            day: self._finished_days.get(day)
+            for day in (oldest + timedelta(days=n) for n in range(HISTORY_DAYS - 1))
+        }
+        days[today] = eaten_today
+        return days
 
     async def _update_desiccant(self) -> None:
         if self._home is None:

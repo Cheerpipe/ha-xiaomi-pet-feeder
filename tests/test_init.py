@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 from unittest.mock import patch
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
@@ -262,6 +264,65 @@ async def test_new_records_fire_events(
     state = hass.states.get(meal)
     assert state.attributes["event_type"] == "ate"
     assert state.attributes["grams"] == 7
+
+
+DAILY = "/eco/pet-feeder-new/petFeederEventApi/getDailyRecord"
+
+
+def eaten_days(hass: HomeAssistant) -> dict[str, int | None]:
+    """The food eaten each day, as the card reads it."""
+    state = hass.states.get(eid(hass, "sensor", "eaten_today"))
+    return {day["date"]: day["grams"] for day in state.attributes["days"]}
+
+
+async def test_eaten_each_day(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    cloud: FakeCloud,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The last 30 days, and today from the live value."""
+    freezer.move_to("2026-10-20T15:00:00+00:00")
+    await setup(hass, entry)
+    days = eaten_days(hass)
+    assert len(days) == 30
+    assert list(days) == sorted(days)
+    assert list(days.items())[-3:] == [
+        ("2026-10-18", 33),
+        ("2026-10-19", 12),
+        ("2026-10-20", 12),
+    ]
+    assert days["2026-10-17"] is None
+    records = entry.runtime_data.feeders[DID].records
+
+    # Finished days are read again after an hour, and only the last week.
+    cloud.calls.clear()
+    await records.async_refresh()
+    assert not cloud.calls_to(DAILY)
+    freezer.tick(timedelta(hours=1))
+    await records.async_refresh()
+    assert len(cloud.calls_to(DAILY)) == 1
+
+    # The new day comes without the old one: what was read of it wasn't final.
+    cloud.overrides[DAILY] = {"code": -1, "message": "error"}
+    freezer.move_to("2026-10-21T03:05:00+00:00")
+    await records.async_refresh()
+    await hass.async_block_till_done()
+    assert records.last_update_success
+    assert list(eaten_days(hass).items())[-3:] == [
+        ("2026-10-19", 12),
+        ("2026-10-20", None),
+        ("2026-10-21", 12),
+    ]
+
+    # It is read as soon as the cloud answers.
+    cloud.overrides[DAILY] = {
+        "code": 0,
+        "result": {"dailyEatFoodRecords": [{"date": "2026-10-20", "param": "47"}]},
+    }
+    await records.async_refresh()
+    await hass.async_block_till_done()
+    assert eaten_days(hass)["2026-10-20"] == 47
 
 
 async def test_auth_error_starts_reauth(

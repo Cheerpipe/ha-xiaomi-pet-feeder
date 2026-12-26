@@ -169,6 +169,7 @@ class EatenTodaySensor(FeederRecordsEntity, SensorEntity):
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
     _attr_native_unit_of_measurement = UnitOfMass.GRAMS
     _attr_suggested_display_precision = 0
+    _unrecorded_attributes = frozenset({"days"})
 
     def __init__(self, feeder: Feeder) -> None:
         """Initialize."""
@@ -178,6 +179,16 @@ class EatenTodaySensor(FeederRecordsEntity, SensorEntity):
     def native_value(self) -> int:
         """Grams eaten since device midnight."""
         return self.coordinator.data.eaten_today
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Grams eaten each day, oldest first and up to today."""
+        return {
+            "days": [
+                {"date": day.isoformat(), "grams": grams}
+                for day, grams in self.coordinator.data.days.items()
+            ]
+        }
 
 
 class DispensedTodaySensor(FeederRecordsEntity, SensorEntity):

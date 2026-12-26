@@ -41,6 +41,9 @@ async def async_get_config_entry_diagnostics(
                     if (s, p) not in ((1, 3), (1, 5))  # serial numbers
                 },
                 "eaten_today": records.eaten_today if records else None,
+                "days": {day.isoformat(): grams for day, grams in records.days.items()}
+                if records
+                else None,
                 "records_today": [r.as_dict() for r in records.today] if records else None,
                 "desiccant": repr(records.desiccant) if records else None,
                 "status_update_ok": feeder.status.last_update_success,
