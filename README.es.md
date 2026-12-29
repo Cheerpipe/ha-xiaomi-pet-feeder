@@ -2,7 +2,7 @@
 
 <img src="docs/images/feeder.png" alt="Xiaomi Smart Pet Food Feeder 2" align="right" width="180">
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
 [![Validate](https://github.com/Cheerpipe/ha-xiaomi-pet-feeder/actions/workflows/validate.yml/badge.svg)](https://github.com/Cheerpipe/ha-xiaomi-pet-feeder/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -75,13 +75,20 @@ Los cambios al programa siguen las reglas de la app: como máximo 35 comidas, co
 
 ### HACS (recomendado)
 
-1. En HACS, abre **⋮ → Repositorios personalizados**.
-2. Añade `https://github.com/Cheerpipe/ha-xiaomi-pet-feeder` con el tipo **Integración**.
-3. Instala **Xiaomi Smart Pet Feeder** y reinicia Home Assistant.
+La integración está disponible en HACS, sin necesidad de añadir un repositorio personalizado.
 
-### Manual
+1. Abre [HACS](https://hacs.xyz) en Home Assistant.
+2. Busca **Xiaomi Smart Pet Feeder**.
+3. Ábrela y pulsa **Descargar**.
+4. Reinicia Home Assistant.
 
-Copia `custom_components/xiaomi_pet_feeder` en tu carpeta `config/custom_components` y reinicia.
+### Manual (alternativa)
+
+Usa este método si no tienes HACS. Tendrás que repetir estos pasos para actualizar.
+
+1. Descarga el código fuente de la [última versión](https://github.com/Cheerpipe/ha-xiaomi-pet-feeder/releases/latest) y descomprímelo.
+2. Copia `custom_components/xiaomi_pet_feeder` en la carpeta `custom_components` de tu directorio de configuración de Home Assistant (créala si no existe).
+3. Reinicia Home Assistant.
 
 **Requiere Home Assistant 2026.12 o superior.**
 
