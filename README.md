@@ -69,7 +69,7 @@ It turns out the Mi Home app doesn't read those values from the standard MIoT pr
 | `xiaomi_pet_feeder.get_feeding_history` | Return meals and dispenses, up to 90 days |
 | `xiaomi_pet_feeder.get_hourly_stats` / `get_daily_stats` | The data behind the app's daily and weekly charts |
 
-Schedule edits follow the app's rules: at most 35 feedings, at least 5 minutes apart, 1–15 portions each.
+Schedule edits follow the app's rules: at most 35 feedings, at least 5 minutes apart, 1–15 portions each. The current schedule is read from the feeder right before each edit, and nothing is written if it can't be read.
 
 ## Installation
 

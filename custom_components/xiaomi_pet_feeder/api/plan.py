@@ -59,7 +59,7 @@ def plan_today(
 ) -> list[PlannedFeeding]:
     """Today's scheduled feedings; ``delay`` is how late a record may arrive."""
     schedule = status.schedule
-    if not schedule.auto_feed:
+    if schedule is None or not schedule.auto_feed:
         return []
     midnight = device_midnight(status.tz_offset)
     dispensed = [r for r in records if r.source == FeedSource.SCHEDULE]

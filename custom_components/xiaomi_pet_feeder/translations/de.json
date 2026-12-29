@@ -216,6 +216,15 @@
     "unknown_device": {
       "message": "{device_id} ist kein Futterautomat dieser Integration."
     },
+    "schedule_unknown": {
+      "message": "Der Zeitplan des Futterautomaten konnte nicht gelesen werden, daher wurde nichts geändert. Versuche es gleich noch einmal."
+    },
+    "timezone_unknown": {
+      "message": "Die Zeitzone des Futterautomaten konnte nicht gelesen werden, daher wurde nichts geändert. Versuche es gleich noch einmal."
+    },
+    "setting_unknown": {
+      "message": "Eine zugehörige Einstellung konnte nicht vom Futterautomaten gelesen werden, daher wurde nichts geändert. Versuche es gleich noch einmal."
+    },
     "entry_not_found": {
       "message": "Im Zeitplan gibt es keine Fütterung um {time}."
     },

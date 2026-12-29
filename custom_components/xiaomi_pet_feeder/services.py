@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, time, timedelta
 from typing import Any
 
@@ -18,9 +19,16 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 import voluptuous as vol
 
-from .api import FeedingSchedule, ScheduleEntry, XiaomiError, device_midnight, device_now
+from .api import (
+    FeederStatus,
+    FeedingSchedule,
+    ScheduleEntry,
+    XiaomiError,
+    device_midnight,
+    device_now,
+)
 from .api.schedule import MAX_PORTIONS, MIN_PORTIONS
-from .commands import current_schedule, device_minutes, dispense, write_schedule
+from .commands import current_schedule, device_minutes, dispense, edit_schedule
 from .const import (
     ATTR_AUTO_FEED,
     ATTR_DATE,
@@ -104,8 +112,20 @@ def _entry(value: time, portions: int, enabled: bool = True) -> ScheduleEntry:
     return ScheduleEntry(value.hour, value.minute, portions, enabled)
 
 
+def _find(schedule: FeedingSchedule, value: time) -> ScheduleEntry:
+    """Return the feeding at a time, or tell the user there is none."""
+    entry = schedule.find(value.hour, value.minute)
+    if entry is None:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="entry_not_found",
+            translation_placeholders={"time": value.strftime("%H:%M")},
+        )
+    return entry
+
+
 def _schedule_response(feeder: Feeder) -> dict[str, Any]:
-    schedule = current_schedule(feeder)
+    schedule = current_schedule(feeder.status.data)
     return {
         "auto_feed": schedule.auto_feed,
         "entries": [
@@ -134,56 +154,48 @@ def async_setup_services(hass: HomeAssistant) -> None:
         await dispense(_feeder(hass, call), call.data[ATTR_PORTIONS])
 
     async def handle_set_schedule(call: ServiceCall) -> None:
-        feeder = _feeder(hass, call)
-        schedule = current_schedule(feeder)
-        if ATTR_AUTO_FEED in call.data:
-            schedule = schedule.with_auto_feed(call.data[ATTR_AUTO_FEED], device_minutes(feeder))
         entries = [_entry(e[ATTR_TIME], e[ATTR_PORTIONS]) for e in call.data[ATTR_ENTRIES]]
-        schedule = schedule.with_entries(entries, device_minutes(feeder))
-        await write_schedule(feeder, schedule)
+
+        def edit(status: FeederStatus) -> FeedingSchedule:
+            # With both given, nothing of the current schedule is needed.
+            auto_feed = call.data.get(ATTR_AUTO_FEED)
+            if auto_feed is None:
+                auto_feed = current_schedule(status).auto_feed
+            return FeedingSchedule(auto_feed).with_entries(entries, device_minutes(status))
+
+        await edit_schedule(_feeder(hass, call), edit)
 
     async def handle_add(call: ServiceCall) -> None:
-        feeder = _feeder(hass, call)
-        schedule = current_schedule(feeder)
         new = _entry(call.data[ATTR_TIME], call.data[ATTR_PORTIONS])
-        others = [e for e in schedule.entries if (e.hour, e.minute) != (new.hour, new.minute)]
-        now = device_minutes(feeder)
-        added = ScheduleEntry(new.hour, new.minute, new.portions, new.minutes > now)
-        await write_schedule(feeder, FeedingSchedule(schedule.auto_feed, (*others, added)))
+
+        def edit(status: FeederStatus) -> FeedingSchedule:
+            schedule = current_schedule(status)
+            others = [e for e in schedule.entries if (e.hour, e.minute) != (new.hour, new.minute)]
+            added = replace(new, enabled=new.minutes > device_minutes(status))
+            return FeedingSchedule(schedule.auto_feed, (*others, added))
+
+        await edit_schedule(_feeder(hass, call), edit)
 
     async def handle_remove(call: ServiceCall) -> None:
-        feeder = _feeder(hass, call)
-        schedule = current_schedule(feeder)
-        value: time = call.data[ATTR_TIME]
-        if schedule.find(value.hour, value.minute) is None:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="entry_not_found",
-                translation_placeholders={"time": value.strftime("%H:%M")},
-            )
-        remaining = tuple(
-            e for e in schedule.entries if (e.hour, e.minute) != (value.hour, value.minute)
-        )
-        await write_schedule(feeder, FeedingSchedule(schedule.auto_feed, remaining))
+        def edit(status: FeederStatus) -> FeedingSchedule:
+            schedule = current_schedule(status)
+            entry = _find(schedule, call.data[ATTR_TIME])
+            remaining = tuple(e for e in schedule.entries if e != entry)
+            return FeedingSchedule(schedule.auto_feed, remaining)
+
+        await edit_schedule(_feeder(hass, call), edit)
 
     async def handle_skip_today(call: ServiceCall) -> None:
-        feeder = _feeder(hass, call)
-        schedule = current_schedule(feeder)
-        value: time = call.data[ATTR_TIME]
-        entry = schedule.find(value.hour, value.minute)
-        if entry is None:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="entry_not_found",
-                translation_placeholders={"time": value.strftime("%H:%M")},
+        def edit(status: FeederStatus) -> FeedingSchedule:
+            schedule = current_schedule(status)
+            entry = _find(schedule, call.data[ATTR_TIME])
+            updated = tuple(
+                replace(e, enabled=call.data[ATTR_ENABLED]) if e is entry else e
+                for e in schedule.entries
             )
-        updated = tuple(
-            ScheduleEntry(e.hour, e.minute, e.portions, call.data[ATTR_ENABLED])
-            if e is entry
-            else e
-            for e in schedule.entries
-        )
-        await write_schedule(feeder, FeedingSchedule(schedule.auto_feed, updated))
+            return FeedingSchedule(schedule.auto_feed, updated)
+
+        await edit_schedule(_feeder(hass, call), edit)
 
     async def handle_get_schedule(call: ServiceCall) -> ServiceResponse:
         return _schedule_response(_feeder(hass, call))

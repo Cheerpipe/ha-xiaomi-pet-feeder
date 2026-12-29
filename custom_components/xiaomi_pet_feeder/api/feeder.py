@@ -204,9 +204,21 @@ class FeederStatus:
         return None if value is None else bool(int(value))
 
     @property
-    def schedule(self) -> FeedingSchedule:
-        """Parsed feeding plan."""
+    def schedule(self) -> FeedingSchedule | None:
+        """Parsed feeding plan; None if it was not read or not understood."""
         return FeedingSchedule.parse(self.values.get(Prop.SCHEDULE))
+
+    @property
+    def auto_feed(self) -> bool | None:
+        """Whether automatic feeding is on; None if the plan is unknown."""
+        schedule = self.schedule
+        return None if schedule is None else schedule.auto_feed
+
+    @property
+    def has_feedings(self) -> bool:
+        """Whether there is a known plan that feeds the pet."""
+        schedule = self.schedule
+        return schedule is not None and schedule.auto_feed and bool(schedule.entries)
 
     @property
     def tz_offset(self) -> int:
@@ -243,7 +255,11 @@ class FeederApi:
 
     async def status(self) -> FeederStatus:
         """Read every property the integration exposes."""
-        return FeederStatus(await self.client.get_properties(self.did, POLLED_PROPS))
+        return await self.read(*POLLED_PROPS)
+
+    async def read(self, *props: tuple[int, int]) -> FeederStatus:
+        """Read some properties; the ones that fail are left out."""
+        return FeederStatus(await self.client.get_properties(self.did, list(props)))
 
     async def set_property(self, prop: tuple[int, int], value: Any) -> None:
         """Write a property."""

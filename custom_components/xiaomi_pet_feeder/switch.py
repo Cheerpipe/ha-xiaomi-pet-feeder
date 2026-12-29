@@ -11,8 +11,8 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .api import Action, FeederStatus, Prop
-from .commands import current_schedule, device_minutes, write_schedule
+from .api import Action, FeederStatus, FeedingSchedule, Prop
+from .commands import current_schedule, device_minutes, edit_schedule, write_paired
 from .data import Feeder, XiaomiPetFeederConfigEntry
 from .entity import FeederStatusEntity, run_command
 
@@ -20,21 +20,34 @@ PARALLEL_UPDATES = 1
 
 
 async def _set_auto_feed(feeder: Feeder, on: bool) -> None:
-    schedule = current_schedule(feeder).with_auto_feed(on, device_minutes(feeder))
-    await write_schedule(feeder, schedule)
+    def edit(status: FeederStatus) -> FeedingSchedule:
+        # The time only matters to turn it on.
+        now = device_minutes(status) if on else 0
+        return current_schedule(status).with_auto_feed(on, now)
+
+    await edit_schedule(feeder, edit)
 
 
 async def _set_low_intake_notify(feeder: Feeder, on: bool) -> None:
-    status = feeder.status.data
-    threshold = int(status.get(Prop.LOW_INTAKE_THRESHOLD) or 10)
-    await feeder.api.action(Action.LOW_INTAKE_SETTINGS, threshold, on)
-    feeder.status.apply(Prop.LOW_INTAKE_NOTIFY, on)
+    await write_paired(
+        feeder,
+        Action.LOW_INTAKE_SETTINGS,
+        Prop.LOW_INTAKE_NOTIFY,
+        on,
+        Prop.LOW_INTAKE_THRESHOLD,
+        lambda s: (int(s.get(Prop.LOW_INTAKE_THRESHOLD)), on),
+    )
 
 
 async def _set_refill_reminder(feeder: Feeder, on: bool) -> None:
-    hours = int(feeder.status.data.get(Prop.EMPTY_BOWL_HOURS) or 8)
-    await feeder.api.action(Action.REFILL_SETTINGS, on, hours)
-    feeder.status.apply(Prop.REFILL_REMINDER, on)
+    await write_paired(
+        feeder,
+        Action.REFILL_SETTINGS,
+        Prop.REFILL_REMINDER,
+        on,
+        Prop.EMPTY_BOWL_HOURS,
+        lambda s: (on, int(s.get(Prop.EMPTY_BOWL_HOURS))),
+    )
 
 
 def _setter(prop: tuple[int, int], as_int: bool) -> Callable[[Feeder, bool], Awaitable[None]]:
@@ -59,7 +72,7 @@ SWITCHES: tuple[FeederSwitchDescription, ...] = (
     FeederSwitchDescription(
         key="auto_feed",
         translation_key="auto_feed",
-        is_on_fn=lambda s: s.schedule.auto_feed,
+        is_on_fn=lambda s: s.auto_feed,
         set_fn=_set_auto_feed,
         writes_schedule=True,
     ),
@@ -146,7 +159,7 @@ class FeederSwitch(FeederStatusEntity, SwitchEntity):
 
     async def _write(self, on: bool) -> None:
         if self.entity_description.writes_schedule:
-            # write_schedule already validates and translates errors.
+            # edit_schedule already validates and translates errors.
             await self.entity_description.set_fn(self.feeder, on)
             return
         await run_command(self.feeder, self.entity_description.set_fn(self.feeder, on))

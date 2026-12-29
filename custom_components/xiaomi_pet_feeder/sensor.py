@@ -49,7 +49,7 @@ STATUS_OPTIONS = [
 ]
 
 
-def feeder_state(status: FeederStatus) -> str:
+def feeder_state(status: FeederStatus) -> str | None:
     """Return the state with the same priority as the app's home screen."""
     for prop, state in (
         (Prop.DISPENSING, "dispensing"),
@@ -61,8 +61,9 @@ def feeder_state(status: FeederStatus) -> str:
     ):
         if status.flag(prop):
             return state
-    schedule = status.schedule
-    if not schedule.auto_feed or not schedule.entries:
+    if status.schedule is None:
+        return None
+    if not status.has_feedings:
         return "no_schedule"
     progress = status.get(Prop.SCHEDULE_PROGRESS) or 0
     return "schedule_completed" if progress >= 100 else "schedule_running"
@@ -92,7 +93,7 @@ STATUS_SENSORS: tuple[StatusSensorDescription, ...] = (
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda s: s.get(Prop.SCHEDULE_PROGRESS),
-        available_fn=lambda s: s.schedule.auto_feed and bool(s.schedule.entries),
+        available_fn=lambda s: s.has_feedings,
     ),
     StatusSensorDescription(
         key="status",
@@ -241,12 +242,7 @@ class FeederPlanSensor(FeederStatusEntity, SensorEntity):
     def available(self) -> bool:
         """Like the schedule progress, only while there is a schedule."""
         status = self.coordinator.data
-        return (
-            super().available
-            and status is not None
-            and status.schedule.auto_feed
-            and bool(status.schedule.entries)
-        )
+        return super().available and status is not None and status.has_feedings
 
 
 class FoodGoalSensor(FeederPlanSensor):

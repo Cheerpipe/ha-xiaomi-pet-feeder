@@ -51,6 +51,11 @@ class ScheduleEntry:
         return self.hour * 60 + self.minute
 
     @property
+    def valid_time(self) -> bool:
+        """Whether it is a time of day."""
+        return 0 <= self.hour <= 23 and 0 <= self.minute <= 59
+
+    @property
     def time_str(self) -> str:
         """HH:MM."""
         return f"{self.hour:02d}:{self.minute:02d}"
@@ -68,49 +73,57 @@ class FeedingSchedule:
     entries: tuple[ScheduleEntry, ...] = ()
 
     @classmethod
-    def parse(cls, raw: str | None) -> FeedingSchedule:
-        """Parse the value of property 5.1."""
+    def parse(cls, raw: str | None) -> FeedingSchedule | None:
+        """Parse the value of property 5.1; None unless all of it is understood.
+
+        A partial schedule must never be shown as the real one: the next edit
+        would write it back and delete the rest.
+        """
         if not raw:
-            return cls(auto_feed=False)
+            return None
         raw = str(raw).strip()
         if raw.startswith("{"):
             return cls._parse_json(raw)
         items = [part.strip() for part in raw.strip("[]").split(",") if part.strip()]
-        if not items:
-            return cls(auto_feed=False)
-        auto_feed = items[0] == "1"
-        entries = []
-        for item in items[1:]:
-            if len(item) != 8 or not item.isdigit():
-                continue
-            entries.append(
+        if not items or items[0] not in ("0", "1"):
+            return None
+        if any(len(item) != 8 or not item.isdecimal() for item in items[1:]):
+            return None
+        return cls._known(
+            items[0] == "1",
+            [
                 ScheduleEntry(
                     hour=int(item[0:2]),
                     minute=int(item[2:4]),
                     portions=int(item[4:6]),
                     enabled=int(item[6:8]) != 0,
                 )
-            )
-        return cls(auto_feed=auto_feed, entries=tuple(sorted(entries)))
+                for item in items[1:]
+            ],
+        )
 
     @classmethod
-    def _parse_json(cls, raw: str) -> FeedingSchedule:
+    def _parse_json(cls, raw: str) -> FeedingSchedule | None:
         try:
             data = json.loads(raw)
-        except ValueError:
-            return cls(auto_feed=False)
-        entries = []
-        for item in data.get("schedule") or []:
-            seconds = int(item.get("t", 0))
-            entries.append(
+            entries = [
                 ScheduleEntry(
-                    hour=seconds // 3600,
-                    minute=(seconds % 3600) // 60,
-                    portions=int(item.get("v", 1)),
-                    enabled=bool(item.get("e", 1)),
+                    hour=int(item["t"]) // 3600,
+                    minute=int(item["t"]) % 3600 // 60,
+                    portions=int(item["v"]),
+                    enabled=bool(item["e"]),
                 )
-            )
-        return cls(auto_feed=bool(data.get("state")), entries=tuple(sorted(entries)))
+                for item in data["schedule"]
+            ]
+            return cls._known(bool(data["state"]), entries)
+        except KeyError, TypeError, ValueError:
+            return None
+
+    @classmethod
+    def _known(cls, auto_feed: bool, entries: list[ScheduleEntry]) -> FeedingSchedule | None:
+        if any(not e.valid_time for e in entries):
+            return None
+        return cls(auto_feed=auto_feed, entries=tuple(sorted(entries)))
 
     def encode(self) -> str:
         """Firmware representation, written with action 5.2."""
@@ -122,7 +135,7 @@ class FeedingSchedule:
         if len(self.entries) > MAX_ENTRIES:
             raise ScheduleError("schedule_too_many", max=str(MAX_ENTRIES))
         for entry in self.entries:
-            if not 0 <= entry.hour <= 23 or not 0 <= entry.minute <= 59:
+            if not entry.valid_time:
                 raise ScheduleError("schedule_invalid_time", time=entry.time_str)
             if not MIN_PORTIONS <= entry.portions <= MAX_PORTIONS:
                 raise ScheduleError(

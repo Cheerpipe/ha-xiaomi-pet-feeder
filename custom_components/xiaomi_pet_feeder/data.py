@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import asyncio
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
@@ -25,6 +26,8 @@ class Feeder:
     status: FeederStatusCoordinator
     records: FeederRecordsCoordinator
     push: OfficialEventListener | None = None
+    # Held from reading the current values to writing the new ones.
+    write_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
 @dataclass(slots=True)

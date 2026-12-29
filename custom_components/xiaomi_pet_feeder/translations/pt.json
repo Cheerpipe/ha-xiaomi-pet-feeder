@@ -216,6 +216,15 @@
     "unknown_device": {
       "message": "{device_id} não é um comedouro desta integração."
     },
+    "schedule_unknown": {
+      "message": "Não foi possível ler o programa do alimentador, por isso nada foi alterado. Tente novamente dentro de momentos."
+    },
+    "timezone_unknown": {
+      "message": "Não foi possível ler o fuso horário do alimentador, por isso nada foi alterado. Tente novamente dentro de momentos."
+    },
+    "setting_unknown": {
+      "message": "Não foi possível ler uma definição relacionada do alimentador, por isso nada foi alterado. Tente novamente dentro de momentos."
+    },
     "entry_not_found": {
       "message": "Não há nenhuma refeição às {time} no programa."
     },

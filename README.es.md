@@ -69,7 +69,7 @@ Resulta que la app Mi Home no lee esos datos de las propiedades MIoT estándar, 
 | `xiaomi_pet_feeder.get_feeding_history` | Devuelve comidas y dispensaciones, hasta 90 días |
 | `xiaomi_pet_feeder.get_hourly_stats` / `get_daily_stats` | Los datos de los gráficos diario y semanal de la app |
 
-Los cambios al programa siguen las reglas de la app: como máximo 35 comidas, con al menos 5 minutos entre una y otra, y 1–15 porciones cada una.
+Los cambios al programa siguen las reglas de la app: como máximo 35 comidas, con al menos 5 minutos entre una y otra, y 1–15 porciones cada una. El programa actual se lee del comedero justo antes de cada cambio, y si no se puede leer no se escribe nada.
 
 ## Instalación
 

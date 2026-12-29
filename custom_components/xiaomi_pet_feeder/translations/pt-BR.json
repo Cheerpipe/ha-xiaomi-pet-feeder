@@ -216,6 +216,15 @@
     "unknown_device": {
       "message": "{device_id} não é um alimentador desta integração."
     },
+    "schedule_unknown": {
+      "message": "Não foi possível ler a programação do alimentador, então nada foi alterado. Tente novamente em instantes."
+    },
+    "timezone_unknown": {
+      "message": "Não foi possível ler o fuso horário do alimentador, então nada foi alterado. Tente novamente em instantes."
+    },
+    "setting_unknown": {
+      "message": "Não foi possível ler uma configuração relacionada do alimentador, então nada foi alterado. Tente novamente em instantes."
+    },
     "entry_not_found": {
       "message": "Não há nenhuma refeição às {time} na programação."
     },

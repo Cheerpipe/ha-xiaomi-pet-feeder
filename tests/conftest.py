@@ -87,6 +87,13 @@ class FakeCloud:
             if item["siid"] == siid and item["piid"] == piid:
                 item["value"] = value
 
+    def fail_prop(self, siid: int, piid: int) -> None:
+        """Make prop/get answer a property with an error, like the real one does."""
+        for item in self.responses["prop_get"]["result"]:
+            if item["siid"] == siid and item["piid"] == piid:
+                item["code"] = -704042011
+                item.pop("value", None)
+
     async def post(self, _client: Any, path: str, data: Any) -> tuple[int, Any]:
         self.calls.append((path, copy.deepcopy(data)))
         if path in self.overrides:
@@ -95,7 +102,11 @@ class FakeCloud:
             return 200, {"code": 0, "result": [{"code": 0}]}
         if path == "/miotspec/action":
             return 200, {"code": 0, "result": {"code": 0}}
-        return 200, copy.deepcopy(self.responses[self.ROUTES[path]])
+        response = copy.deepcopy(self.responses[self.ROUTES[path]])
+        if path == "/miotspec/prop/get":
+            asked = {(p["siid"], p["piid"]) for p in data["params"]}
+            response["result"] = [i for i in response["result"] if (i["siid"], i["piid"]) in asked]
+        return 200, response
 
 
 @pytest.fixture(autouse=True)

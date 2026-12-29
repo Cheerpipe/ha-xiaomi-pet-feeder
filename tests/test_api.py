@@ -76,7 +76,26 @@ def test_schedule_roundtrip() -> None:
     assert all(e.portions == 1 and e.enabled for e in schedule.entries)
     assert schedule.encode() == raw
     assert FeedingSchedule.parse("[0]") == FeedingSchedule(auto_feed=False)
-    assert FeedingSchedule.parse(None).entries == ()
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        None,
+        "",
+        "[]",
+        "[2,06000101]",
+        "[1,06000101,1000010]",
+        "[1,06000101,25000101]",
+        "{broken",
+        "{}",
+        '{"state":1,"schedule":[{"t":28800}]}',
+        '{"state":1,"schedule":[{"t":90000,"v":1,"e":1}]}',
+    ],
+)
+def test_unreadable_schedule_is_unknown(raw: str | None) -> None:
+    """It is not an empty schedule, nor the part of it that is understood."""
+    assert FeedingSchedule.parse(raw) is None
 
 
 def test_schedule_json_form() -> None:

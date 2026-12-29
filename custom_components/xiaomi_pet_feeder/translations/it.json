@@ -216,6 +216,15 @@
     "unknown_device": {
       "message": "{device_id} non è un distributore di questa integrazione."
     },
+    "schedule_unknown": {
+      "message": "Impossibile leggere il programma del distributore, quindi non è stato modificato nulla. Riprova tra poco."
+    },
+    "timezone_unknown": {
+      "message": "Impossibile leggere il fuso orario del distributore, quindi non è stato modificato nulla. Riprova tra poco."
+    },
+    "setting_unknown": {
+      "message": "Impossibile leggere dal distributore un'impostazione collegata, quindi non è stato modificato nulla. Riprova tra poco."
+    },
     "entry_not_found": {
       "message": "Nel programma non c'è nessun pasto alle {time}."
     },

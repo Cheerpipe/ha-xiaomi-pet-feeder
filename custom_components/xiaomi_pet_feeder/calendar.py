@@ -46,7 +46,7 @@ class FeedingCalendar(FeederStatusEntity, CalendarEntity):
         """Expand the daily plan into events between start and end."""
         status = self.coordinator.data
         schedule = status.schedule
-        if not schedule.auto_feed:
+        if schedule is None or not schedule.auto_feed:
             return []
         tz_offset = status.tz_offset
         device_today = device_now(tz_offset).date()

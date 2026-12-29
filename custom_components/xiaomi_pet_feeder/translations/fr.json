@@ -216,6 +216,15 @@
     "unknown_device": {
       "message": "{device_id} n'est pas un distributeur de cette intégration."
     },
+    "schedule_unknown": {
+      "message": "Impossible de lire le programme du distributeur, rien n'a donc été modifié. Réessayez dans un instant."
+    },
+    "timezone_unknown": {
+      "message": "Impossible de lire le fuseau horaire du distributeur, rien n'a donc été modifié. Réessayez dans un instant."
+    },
+    "setting_unknown": {
+      "message": "Impossible de lire un réglage associé sur le distributeur, rien n'a donc été modifié. Réessayez dans un instant."
+    },
     "entry_not_found": {
       "message": "Il n'y a aucun repas à {time} dans le programme."
     },

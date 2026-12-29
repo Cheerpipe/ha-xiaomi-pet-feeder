@@ -17,6 +17,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .api import Action, FeederStatus, Prop
 from .api.schedule import MAX_PORTIONS, MIN_PORTIONS
+from .commands import write_paired
 from .data import Feeder, XiaomiPetFeederConfigEntry
 from .entity import FeederStatusEntity, device_info, run_command
 
@@ -24,15 +25,25 @@ PARALLEL_UPDATES = 1
 
 
 async def _set_threshold(feeder: Feeder, value: int) -> None:
-    notify = bool(feeder.status.data.flag(Prop.LOW_INTAKE_NOTIFY))
-    await feeder.api.action(Action.LOW_INTAKE_SETTINGS, value, notify)
-    feeder.status.apply(Prop.LOW_INTAKE_THRESHOLD, value)
+    await write_paired(
+        feeder,
+        Action.LOW_INTAKE_SETTINGS,
+        Prop.LOW_INTAKE_THRESHOLD,
+        value,
+        Prop.LOW_INTAKE_NOTIFY,
+        lambda s: (value, s.flag(Prop.LOW_INTAKE_NOTIFY)),
+    )
 
 
 async def _set_empty_bowl_hours(feeder: Feeder, value: int) -> None:
-    reminder = bool(feeder.status.data.flag(Prop.REFILL_REMINDER))
-    await feeder.api.action(Action.REFILL_SETTINGS, reminder, value)
-    feeder.status.apply(Prop.EMPTY_BOWL_HOURS, value)
+    await write_paired(
+        feeder,
+        Action.REFILL_SETTINGS,
+        Prop.EMPTY_BOWL_HOURS,
+        value,
+        Prop.REFILL_REMINDER,
+        lambda s: (s.flag(Prop.REFILL_REMINDER), value),
+    )
 
 
 @dataclass(frozen=True, kw_only=True)
