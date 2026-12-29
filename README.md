@@ -73,24 +73,33 @@ Schedule edits follow the app's rules: at most 35 feedings, at least 5 minutes a
 
 ## Installation
 
-### HACS (recommended)
+**Requires Home Assistant 2026.10 or newer.**
 
-The integration is available in HACS, with no need to add a custom repository.
+### Marketplace (recommended)
 
-1. Open [HACS](https://hacs.xyz) in Home Assistant.
+The [Marketplace](https://www.home-assistant.io/integrations/marketplace) is included in Home Assistant 2026.12 and newer.
+
+1. Go to **Settings → Marketplace**.
+2. Search for **Xiaomi Smart Pet Feeder**.
+3. Open it and install it.
+4. Restart Home Assistant.
+
+### HACS (Home Assistant 2026.10 and 2026.11)
+
+Before 2026.12, use [HACS](https://hacs.xyz) instead. There is no need to add a custom repository.
+
+1. Open HACS in Home Assistant.
 2. Search for **Xiaomi Smart Pet Feeder**.
 3. Open it and click **Download**.
 4. Restart Home Assistant.
 
 ### Manual (alternative)
 
-Use this method if you don't have HACS. You will have to repeat these steps to update.
+Use this method if you can't use the Marketplace or HACS. You will have to repeat these steps to update.
 
 1. Download the source code of the [latest release](https://github.com/Cheerpipe/ha-xiaomi-pet-feeder/releases/latest) and extract it.
 2. Copy `custom_components/xiaomi_pet_feeder` into the `custom_components` folder of your Home Assistant configuration directory (create it if it doesn't exist).
 3. Restart Home Assistant.
-
-**Requires Home Assistant 2026.12 or newer.**
 
 ## Setup
 

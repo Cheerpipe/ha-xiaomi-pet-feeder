@@ -13,7 +13,7 @@ To see what your pet ate on other days, there is also a [statistics card](stats-
 
 There is nothing to install or add as a resource: the integration serves the card and loads it. If you don't see it right after updating, reload the page.
 
-**Requires Home Assistant 2026.12 or newer.**
+**Requires Home Assistant 2026.10 or newer.**
 
 ## Add it
 

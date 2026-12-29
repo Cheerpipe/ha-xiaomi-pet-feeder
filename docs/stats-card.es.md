@@ -11,7 +11,7 @@ Lo que comió tu mascota cada día: hoy, ayer, anteayer y hasta 30 días, con el
 
 La integración la sirve y la carga, así que no hay nada que instalar. Edita un dashboard, elige **Añadir tarjeta** y busca **Estadísticas del comedero**. Si no aparece justo después de actualizar, recarga la página.
 
-**Requiere Home Assistant 2026.12 o posterior.**
+**Requiere Home Assistant 2026.10 o posterior.**
 
 <img src="images/stats-card-editor.png" alt="El editor visual de la card" width="600">
 
