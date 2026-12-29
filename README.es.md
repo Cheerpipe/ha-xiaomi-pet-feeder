@@ -2,7 +2,7 @@
 
 <img src="docs/images/feeder.png" alt="Xiaomi Smart Pet Food Feeder 2" align="right" width="180">
 
-[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
+[![Home Assistant 2026.12.2+](https://img.shields.io/badge/Home%20Assistant-2026.12.2%2B-41BDF5.svg)](https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2/)
 [![Validate](https://github.com/Cheerpipe/ha-xiaomi-pet-feeder/actions/workflows/validate.yml/badge.svg)](https://github.com/Cheerpipe/ha-xiaomi-pet-feeder/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -73,29 +73,20 @@ Los cambios al programa siguen las reglas de la app: como máximo 35 comidas, co
 
 ## Instalación
 
-**Requiere Home Assistant 2026.10 o superior.**
+**Requiere Home Assistant 2026.12.2 o superior.** Las versiones anteriores no son compatibles porque tienen [vulnerabilidades de seguridad críticas](https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2/).
 
 ### Marketplace (recomendado)
 
-El [Marketplace](https://www.home-assistant.io/integrations/marketplace) viene incluido en Home Assistant 2026.12 y posteriores.
+El [Marketplace](https://www.home-assistant.io/integrations/marketplace) viene incluido en Home Assistant.
 
 1. Ve a **Ajustes → Marketplace**.
 2. Busca **Xiaomi Smart Pet Feeder**.
-3. Ábrela e instálala.
-4. Reinicia Home Assistant.
-
-### HACS (Home Assistant 2026.10 y 2026.11)
-
-Antes de la 2026.12, usa [HACS](https://hacs.xyz). No hace falta añadir un repositorio personalizado.
-
-1. Abre HACS en Home Assistant.
-2. Busca **Xiaomi Smart Pet Feeder**.
-3. Ábrela y pulsa **Descargar**.
-4. Reinicia Home Assistant.
+3. Ábrela y pulsa **Instalar**.
+4. Reinicia Home Assistant si te lo pide.
 
 ### Manual (alternativa)
 
-Usa este método si no puedes usar el Marketplace ni HACS. Tendrás que repetir estos pasos para actualizar.
+Usa este método si no puedes usar el Marketplace. Tendrás que repetir estos pasos para actualizar.
 
 1. Descarga el código fuente de la [última versión](https://github.com/Cheerpipe/ha-xiaomi-pet-feeder/releases/latest) y descomprímelo.
 2. Copia `custom_components/xiaomi_pet_feeder` en la carpeta `custom_components` de tu directorio de configuración de Home Assistant (créala si no existe).

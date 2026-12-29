@@ -13,7 +13,7 @@ Para ver lo que comió tu mascota otros días, también hay una [card de estadí
 
 No hay que instalar nada ni agregar un recurso: la integración sirve la card y la carga. Si no aparece justo después de actualizar, recarga la página.
 
-**Requiere Home Assistant 2026.10 o posterior.**
+**Requiere Home Assistant 2026.12.2 o posterior.**
 
 ## Agregarla
 

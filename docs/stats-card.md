@@ -11,7 +11,7 @@ What your pet ate each day: today, yesterday, the day before and up to 30 days, 
 
 The integration serves it and loads it, so there is nothing to install. Edit a dashboard, choose **Add card** and search for **Pet feeder statistics**. If you don't see it right after updating, reload the page.
 
-**Requires Home Assistant 2026.10 or newer.**
+**Requires Home Assistant 2026.12.2 or newer.**
 
 <img src="images/stats-card-editor.png" alt="The card's visual editor" width="600">
 
